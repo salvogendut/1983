@@ -124,3 +124,13 @@ user-supplied MSX-serial driver ROM used for EXTBIO auto-detection
 (`OPEN "COM0:"`). The ROM is loaded into a cartridge slot automatically; it
 is not bundled with 1983. Without it, the port device still works but BASIC
 auto-detect is unavailable.
+
+## PICOTRON/232/W MSX cartridge
+
+`picotron = true` connects the cartridge's DB9 serial port, a 16550A UART, in
+a free cartridge slot. `picotron_uart` is `80` (ports `80h-87h`, the default)
+or `20` (`20h-27h`); with `rs232 = true` as well, the UART is placed at 20h.
+`picotron_flow = rtscts` makes the far end pause while the guest holds RTS
+off; the default `none` ignores RTS. The host link is a PTY at
+`/tmp/1983-picotron`, or a localhost TCP listener when
+`picotron_tcp_port` is a port number (0, the default, selects the PTY).

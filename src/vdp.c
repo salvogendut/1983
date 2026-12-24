@@ -734,6 +734,8 @@ void vdp_reset(MsxVdp *vdp) {
     vdp->control_pending = false;
     vdp->palette_pending = false;
     vdp->irq = false;
+    vdp->blink_state = false;
+    vdp->blink_count = 0;
     vdp->command_x = 0;
     vdp->command_y = 0;
     vdp->command_origin_x = 0;
@@ -787,6 +789,38 @@ void vdp_set_type(MsxVdp *vdp, MsxVdpType type) {
               ? type : MSX_VDP_TMS9918;
 }
 
+/*
+ * R#13 holds the TEXT 2 blink on time (bits 7-4) and off time (bits 3-0)
+ * in units of ten frames. With no on time the blink colours never show;
+ * with on time but no off time they show permanently; otherwise the phase
+ * alternates. As in openMSX, a write restarts the counter only when it was
+ * stopped, so rewriting the same period does not reset the phase.
+ */
+static void update_blink(MsxVdp *vdp) {
+    u8 on_time = vdp->registers[13] >> 4;
+    u8 off_time = vdp->registers[13] & 0x0f;
+
+    if (on_time == 0) {
+        vdp->blink_state = false;
+        vdp->blink_count = 0;
+    } else if (off_time == 0) {
+        vdp->blink_state = true;
+        vdp->blink_count = 0;
+    } else if (vdp->blink_count == 0) {
+        vdp->blink_count =
+            (u8)((vdp->blink_state ? on_time : off_time) * 10);
+    }
+}
+
+static void advance_blink(MsxVdp *vdp) {
+    if (vdp->blink_count == 0 || --vdp->blink_count != 0)
+        return;
+    vdp->blink_state = !vdp->blink_state;
+    vdp->blink_count = (u8)((vdp->blink_state
+                             ? vdp->registers[13] >> 4
+                             : vdp->registers[13] & 0x0f) * 10);
+}
+
 static void write_register(MsxVdp *vdp, unsigned reg, u8 value) {
     if (vdp->type == MSX_VDP_TMS9918) {
         reg &= 0x07;
@@ -809,6 +843,8 @@ static void write_register(MsxVdp *vdp, unsigned reg, u8 value) {
         update_irq(vdp);
     if (reg == 16)
         vdp->palette_pending = false;
+    if (vdp_type_is_v99x8(vdp->type) && reg == 13)
+        update_blink(vdp);
     if (vdp_type_is_v99x8(vdp->type) && reg == 44)
         command_transfer_write(vdp);
     if (vdp_type_is_v99x8(vdp->type) && reg == 46)
@@ -1067,6 +1103,8 @@ void vdp_begin_frame(MsxVdp *vdp, unsigned frame_cycles,
                      unsigned scanlines) {
     if (!vdp)
         return;
+    if (vdp_type_is_v99x8(vdp->type))
+        advance_blink(vdp);
     vdp->timing_cycle = 0;
     vdp->timing_frame_cycles = frame_cycles;
     vdp->timing_scanlines = scanlines;
@@ -1239,11 +1277,69 @@ static void render_text(MsxVdp *vdp, unsigned first_y,
     }
 }
 
+/*
+ * V9938 TEXT 2: 80 columns of 6x8 characters on 512 dots. The name table
+ * base comes from R#2 (A16-A12, with bits 1-0 acting as A11-A10 masks),
+ * the blink table from R#10/R#3 (A16-A9, with R#3 bits 2-0 as masks) and
+ * the patterns from R#4. Each blink-table byte covers eight characters,
+ * most significant bit first, ten bytes per row. While the blink phase is
+ * on, a character whose bit is set is drawn in the R#12 colours instead of
+ * the R#7 ones. R#23 scrolls the screen vertically. This follows the V9938
+ * Technical Data Book and openMSX's CharacterConverter::renderText2.
+ */
+static void render_text2(MsxVdp *vdp, unsigned first_y,
+                         unsigned limit_y) {
+    unsigned name_mask_base =
+        ((unsigned)vdp->registers[2] << 10) | 0x3ff;
+    unsigned blink_mask_base =
+        ((unsigned)(vdp->registers[10] & 0x07) << 14) |
+        ((unsigned)vdp->registers[3] << 6) | 0x3f;
+    unsigned pattern_base =
+        (unsigned)(vdp->registers[4] & 0x3f) << 11;
+    u8 plain_fg = vdp->registers[7] >> 4;
+    u8 plain_bg = vdp->registers[7] & 0x0f;
+    u8 blink_fg = plain_fg;
+    u8 blink_bg = plain_bg;
+
+    if (vdp->blink_state) {
+        blink_bg = vdp->registers[12] & 0x0f;
+        blink_fg = vdp->registers[12] >> 4;
+        if (blink_fg == 0)
+            blink_fg = blink_bg;
+    }
+    for (unsigned y = first_y; y < limit_y; ++y) {
+        unsigned scrolled = (y + vdp->registers[23]) & 0xff;
+        unsigned row = scrolled >> 3;
+        unsigned line = scrolled & 7;
+
+        for (unsigned group = 0; group < 10; ++group) {
+            u8 blink_bits = vdp->vram[v9938_table_address(
+                blink_mask_base, row * 10 + group, 0x1ff, false)];
+
+            for (unsigned i = 0; i < 8; ++i) {
+                unsigned column = group * 8 + i;
+                u8 name = vdp->vram[v9938_table_address(
+                    name_mask_base, row * 80 + column, 0xfff, false)];
+                u8 pattern = vdp->vram[wrap_address(vdp,
+                    pattern_base + name * 8u + line)];
+                bool blink = (blink_bits & (0x80 >> i)) != 0;
+                u8 fg = blink ? blink_fg : plain_fg;
+                u8 bg = blink ? blink_bg : plain_bg;
+
+                for (int bit = 0; bit < 6; ++bit)
+                    put_pixel(vdp, 16 + (int)column * 6 + bit, (int)y,
+                              pattern & (0x80 >> bit) ? fg : bg);
+            }
+        }
+    }
+}
+
 void vdp_dump_screen_text(const MsxVdp *vdp, FILE *out) {
     unsigned name_mask;
     unsigned name_base;
     unsigned width;
-    char line[41];
+    unsigned rows = 24;
+    char line[81];
     u8 mode;
 
     if (!out)
@@ -1262,8 +1358,10 @@ void vdp_dump_screen_text(const MsxVdp *vdp, FILE *out) {
             fprintf(out, "[bitmap mode - not character-based]\n");
             return;
         }
-        width = 40;
-        fprintf(out, "[MSX text screen 40x24]\n");
+        width = vdp_type_is_v99x8(vdp->type) && mode == 0x09 ? 80 : 40;
+        if (vdp_type_is_v99x8(vdp->type) && (vdp->registers[9] & 0x80))
+            rows = 27;
+        fprintf(out, "[MSX text screen %ux%u]\n", width, rows);
     } else if (mode == 0x00) {
         width = 32;
         fprintf(out, "[MSX SCREEN 1 (32x24)]\n");
@@ -1280,12 +1378,16 @@ void vdp_dump_screen_text(const MsxVdp *vdp, FILE *out) {
 
     name_mask = vdp_type_is_v99x8(vdp->type) ? 0x7f : 0x0f;
     name_base = (unsigned)(vdp->registers[2] & name_mask) << 10;
-    for (unsigned row = 0; row < 24; ++row) {
+    for (unsigned row = 0; row < rows; ++row) {
         unsigned end = width;
 
         for (unsigned column = 0; column < width; ++column) {
-            u8 name = vdp->vram[wrap_address(
-                vdp, name_base + row * width + column)];
+            u8 name = width == 80
+                ? vdp->vram[v9938_table_address(
+                      ((unsigned)vdp->registers[2] << 10) | 0x3ff,
+                      row * 80 + column, 0xfff, false)]
+                : vdp->vram[wrap_address(
+                      vdp, name_base + row * width + column)];
 
             line[column] =
                 name >= 0x20 && name <= 0x7e ? (char)name : '.';
@@ -2407,11 +2509,12 @@ static int render_sprite_mode(const MsxVdp *vdp, u8 mode) {
 static void configure_render_geometry(MsxVdp *vdp) {
     u8 mode = display_mode(vdp);
 
-    if (vdp_type_is_v99x8(vdp->type) &&
-        (mode == 0x08 || mode == 0x0c || mode == 0x10 ||
-         mode == 0x14 || mode == 0x1c)) {
+    if (vdp_type_is_v99x8(vdp->type)) {
+        /* SCREEN 6, SCREEN 7 and 80-column TEXT 2 use 512 dots. LN
+         * selects 212 lines in every V9938 mode, as the beam timing in
+         * update_retrace_status() already assumes. */
         vdp->render_width =
-            mode == 0x10 || mode == 0x14
+            mode == 0x10 || mode == 0x14 || mode == 0x09
             ? MSX2_VIDEO_W : MSX1_VIDEO_W;
         vdp->render_height =
             vdp->registers[9] & 0x80
@@ -2443,6 +2546,9 @@ static void render_line_range(MsxVdp *vdp, unsigned first_y,
         (mode == 0x0c || mode == 0x10 ||
          mode == 0x14 || mode == 0x1c)) {
         render_bitmap(vdp, mode, first_y, limit_y);
+    } else if (vdp_type_is_v99x8(vdp->type) && mode == 0x09) {
+        render_text2(vdp, first_y, limit_y);
+        return;
     } else if (vdp->registers[1] & 0x10) {
         render_text(vdp, first_y, limit_y);
         return;

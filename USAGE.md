@@ -45,6 +45,9 @@ record that complete firmware choice in the per-user `1983.conf`. The bundled
  --unapi                   optional openMSXnet host bridge on NMS 8250
  --rs232                   RS-232C interface on ports 80h-87h (PTY /tmp/1983-rs232)
  --rs232-rom PATH          user-provided RS-232C EXTBIO/driver ROM
+ --picotron                PICOTRON MSX cartridge: 16550 on 80h-87h
+                            (PTY /tmp/1983-picotron), --picotron-uart 80|20,
+                            --picotron-flow none|rtscts, --picotron-tcp PORT
   --headless --unthrottled --exit-after N   deterministic runs
   --dump-screen-text N      run N frames, print the text screen as ASCII
   --gif-out FILE            capture GIF on startup
@@ -73,6 +76,27 @@ set `rs232_rom = /path/to/rs232.rom` (or `--rs232-rom PATH`) and the ROM is
 loaded into a cartridge slot automatically when RS-232C is enabled. Without
 it, the port device still works, but `OPEN "COM0:"` auto-detect is
 unavailable. The ROM is not bundled with 1983.
+
+### PICOTRON/232/W MSX cartridge
+
+**Extensions > PICOTRON MSX** (or `--picotron` / `picotron = true`) plugs in
+the DB9 serial port of the PICOTRON/232/W MSX cartridge: a 16550A UART with
+4 KiB FIFOs, as the cartridge's firmware presents it, which drivers such as
+the msx-ram-serial FOSSIL driver and MSX PICOTERM poll directly. It takes a
+cartridge slot. The UART sits at `80h-87h`, or at `20h-27h` for machines whose
+RS-232C interface already uses 80h; **Space** on the row, `--picotron-uart 20`
+or `picotron_uart = 20` moves it, and 1983 moves it to 20h by itself when the
+RS-232C interface is also enabled.
+
+Characters travel at the bit rate the guest programs (115200 / divisor). The
+far end of the line is a PTY at `/tmp/1983-picotron`
+(`picocom -b 115200 /tmp/1983-picotron`), or a TCP listener on localhost with
+`--picotron-tcp PORT` (`nc localhost PORT`). The far end ignores RTS unless
+`--picotron-flow rtscts` / `picotron_flow = rtscts` makes it pause while the
+guest holds RTS off, as a device with hardware flow control does. Bytes
+arriving with the receive FIFO full are lost; `--dump-state` prints the line
+counters, including overruns. The cartridge's Wi-Fi side is not emulated: use
+the TCP/IP UNAPI bridge for network software.
 
 ## Firmware and machines
 

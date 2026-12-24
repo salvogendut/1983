@@ -23,6 +23,7 @@ AM_LDFLAGS = $(WIN_STACK_LDFLAGS)
 	src/notify.c \
 	src/overlay.c \
 	src/paste.c \
+	src/picotron.c \
 	src/psg.c \
 	src/rs232.c \
 	src/rs232_dev.c \
@@ -35,6 +36,7 @@ AM_LDFLAGS = $(WIN_STACK_LDFLAGS)
 	src/serial_8254.c \
 	src/sunrise.c \
 	src/tc8566.c \
+	src/u16550.c \
 	src/ui.c \
 	src/unapinet.c \
 	src/vdp.c \
@@ -63,6 +65,7 @@ noinst_HEADERS = \
 	src/overlay.h \
 	src/paste.h \
 	src/psg.h \
+	src/picotron.h \
 	src/rs232.h \
 	src/rs232_dev.h \
 	src/rtc.h \
@@ -77,6 +80,7 @@ noinst_HEADERS = \
 	src/tc8566.h \
 	src/shutter_wav.h \
 	src/types.h \
+	src/u16550.h \
 	src/ui.h \
 	src/unapinet.h \
 	src/vdp.h \
@@ -96,7 +100,7 @@ icons/1983-rc.o: $(srcdir)/icons/1983.rc $(srcdir)/icons/1983.ico
 
 CLEANFILES = icons/1983-rc.o
 
-check_PROGRAMS = test-cartridge test-cassette test-ata test-floppy test-wd2793 test-tc8566 test-sunrise test-scsi test-sdcard test-sd-mapper test-megaflash test-unapinet test-config test-models test-msx test-gamepad test-kbd test-paste test-overlay test-vdp test-v9990 test-psg test-scc test-rtc test-gifcap test-rs232 test-rs232dev test-serial
+check_PROGRAMS = test-cartridge test-cassette test-ata test-floppy test-wd2793 test-tc8566 test-sunrise test-scsi test-sdcard test-sd-mapper test-megaflash test-unapinet test-config test-models test-msx test-gamepad test-kbd test-paste test-overlay test-vdp test-v9990 test-psg test-scc test-rtc test-gifcap test-rs232 test-rs232dev test-serial test-picotron
 check_PROGRAMS += test-z80-io
 TESTS = $(check_PROGRAMS) diagnostics/test-cli.sh
 test_z80_io_SOURCES = diagnostics/test_z80_io.c src/z80.c
@@ -178,7 +182,7 @@ test_paste_SOURCES = diagnostics/test_paste.c src/cartridge.c src/cassette.c src
 test_paste_CPPFLAGS = -I$(top_srcdir)/src
 test_paste_CFLAGS = $(AM_CFLAGS) -Wall -Wextra -Wpedantic
 
-test_overlay_SOURCES = diagnostics/test_overlay.c src/config.c src/cartridge.c src/cassette.c src/ata.c src/floppy.c src/display.c src/leds.c src/megaflash.c src/models.c src/msx.c src/msx_scsi.c src/notify.c src/overlay.c src/psg.c src/rs232.c src/rs232_dev.c src/rtc.c src/scc.c src/scsi_disk.c src/sdcard.c src/sd_mapper.c src/serial_8251.c src/serial_8254.c src/sunrise.c src/tc8566.c src/ui.c src/unapinet.c src/vdp.c src/v9990.c src/wd2793.c src/z80.c
+test_overlay_SOURCES = diagnostics/test_overlay.c src/config.c src/cartridge.c src/cassette.c src/ata.c src/floppy.c src/display.c src/leds.c src/megaflash.c src/models.c src/msx.c src/msx_scsi.c src/notify.c src/overlay.c src/picotron.c src/psg.c src/rs232.c src/rs232_dev.c src/rtc.c src/scc.c src/scsi_disk.c src/sdcard.c src/sd_mapper.c src/serial_8251.c src/serial_8254.c src/sunrise.c src/tc8566.c src/u16550.c src/ui.c src/unapinet.c src/vdp.c src/v9990.c src/wd2793.c src/z80.c
 test_overlay_CPPFLAGS = -I$(top_srcdir)/src
 test_overlay_CFLAGS = $(AM_CFLAGS) $(SDL3_CFLAGS) -Wall -Wextra -Wpedantic
 test_overlay_LDADD = $(SDL3_LIBS) $(NETWORK_LIBS) -lm
@@ -218,6 +222,10 @@ test_serial_CFLAGS = $(AM_CFLAGS) -Wall -Wextra -Wpedantic
 test_rs232dev_SOURCES = diagnostics/test_rs232_dev.c src/rs232.c src/rs232_dev.c src/serial_8251.c src/serial_8254.c
 test_rs232dev_CPPFLAGS = -I$(top_srcdir)/src
 test_rs232dev_CFLAGS = $(AM_CFLAGS) -Wall -Wextra -Wpedantic
+
+test_picotron_SOURCES = diagnostics/test_picotron.c src/picotron.c src/rs232.c src/u16550.c
+test_picotron_CPPFLAGS = -I$(top_srcdir)/src
+test_picotron_CFLAGS = $(AM_CFLAGS) -Wall -Wextra -Wpedantic
 
 desktopdir         = $(datadir)/applications
 dist_desktop_DATA  = io.github.salvogendut.Emulator1983.desktop

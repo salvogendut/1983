@@ -73,4 +73,5 @@
 test-rs232
 test-serial
 test-rs232dev
+test-picotron
 /1983-*.gif

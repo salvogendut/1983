@@ -19,6 +19,7 @@ complete MSX hardware specification.
 | `src/gamepad.*` | Primary SDL3 gamepad discovery, hotplug lifetime, polling, dead zone, and MSX joystick mapping |
 | `src/kbd.*` | SDL scancode translation and shared frontend/guest function-key routing |
 | `src/paste.*` | Host-independent clipboard-text queue and international MSX matrix injection |
+| `src/picotron.*` | PICOTRON/232/W MSX cartridge: 16550 port decode at 80h/20h, bit-rate line timing, far-end flow control, and the PTY/TCP host link |
 | `src/overlay.*` | F9 options workflow and live application of frontend and machine-profile settings |
 | `src/leds.*` | Shared bottom status strip and MSX-specific indicator definitions |
 | `src/megaflash.*` | MegaFlashROM SCC+ SD expanded subslots, flash/persistence, mappers, MegaSD, SCC-I, and cartridge PSG |
@@ -35,9 +36,10 @@ complete MSX hardware specification.
 | `src/sd_mapper.*` | SD Mapper V2 expanded-slot, firmware banking, dual-card registers, timer, and independent 512 KiB mapper |
 | `src/sunrise.*` | Sunrise IDE cartridge ROM banking, address decode, 16-bit data latch, and ATA bridge |
 | `src/tc8566.*` | RDF600/TDC-600-compatible command/result FDC phases backed by raw MSX floppy images |
+| `src/u16550.*` | Host-independent 16550A register model with the PICOTRON cartridge's 4 KiB FIFOs |
 | `src/unapinet.*` | openMSXnet v1 port protocol, bounded host TCP/UDP sockets, asynchronous DNS, and network lifecycle |
 | `src/z80.*` | Sibling Z80 core and host-independent bus callback contract |
-| `src/vdp.*` | TMS9918/TMS9929 renderer plus the V9938 register, palette, beam status, 128 KB VRAM, bitmap, sprite-mode-2, and command engine |
+| `src/vdp.*` | TMS9918/TMS9929 renderer plus the V9938 register, palette, beam status, 128 KB VRAM, TEXT 2 and blink, bitmap, sprite-mode-2, and command engine |
 | `src/wd2793.*` | Philips memory-mapped WD2793 registers, commands, drive selection, IRQ/DRQ, and transfer state |
 | `diagnostics/test_ata.c` | ATA identify, sector reads, errors, reset, activity, and conservative mount checks |
 | `diagnostics/test_floppy.c` | Raw MSX DSK geometry, read/write, failed replacement, flush failure, and safe ejection |
@@ -60,8 +62,9 @@ complete MSX hardware specification.
 | `diagnostics/test_sd_mapper.c` | Firmware banking, expanded subslots, card selection/status, timer, mapper ports, reset, and image lifetime |
 | `diagnostics/test_megaflash.c` | Expanded layout, mapper families, flash program/erase/persistence, dual SD, sound, corruption, and flush safety |
 | `diagnostics/test_unapinet.c` | openMSXnet handshake and wire results plus real loopback DNS, TCP, UDP, reset, and activity checks |
+| `diagnostics/test_picotron.c` | 16550 registers at 80h/20h, transmit and receive bit timing, THRE/TEMT, overrun, RTS/CTS far end, loopback, reset, and real PTY and TCP links |
 | `diagnostics/test_scc.c` | SCC compatible/plus maps, waveform sharing, generators, deformation, and audio |
-| `diagnostics/test_vdp.c` | Pattern/sprite-mode-1/2 rendering, V9938 bitmap layouts, commands, preloaded transfers, and beam/status checks |
+| `diagnostics/test_vdp.c` | Pattern/sprite-mode-1/2 rendering, TEXT 2 and blink, V9938 bitmap layouts, commands, preloaded transfers, and beam/status checks |
 
 Frontend modules may inspect summarized machine state for presentation, but
 guest hardware should not depend on SDL. Keeping that direction of dependency

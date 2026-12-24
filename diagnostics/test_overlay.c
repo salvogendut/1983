@@ -14,6 +14,7 @@
 #endif
 
 #include "leds.h"
+#include "rs232.h"
 
 static void send_key(Overlay *overlay, SDL_Keycode key) {
     SDL_Event event;
@@ -1178,6 +1179,49 @@ int main(void) {
     send_key(&overlay, SDLK_RETURN);
     assert(!config.rs232);
     assert(!msx_rs232_connected(&msx));
+
+    /* PICOTRON MSX: Enter connects the card in a cartridge slot, Space
+     * moves its UART, and the RS-232C interface keeps it off 80h. A TCP
+     * host link keeps the test away from the shared PTY alias. */
+    {
+        PicotronCard *card = picotron_create();
+
+        assert(card != NULL);
+        config.picotron_tcp_port = 41999;
+        overlay_set_picotron(&overlay, card);
+        for (int row = 8; row < 14; ++row)
+            send_key(&overlay, SDLK_DOWN);
+        assert(overlay.row == 14); /* EXTENSION_PICOTRON */
+        assert(!config.picotron && !picotron_connected(card));
+        send_key(&overlay, SDLK_RETURN);
+        assert(config.picotron);
+        assert(picotron_connected(card));
+        assert(picotron_uart_base(card) == PICOTRON_UART_80);
+#if RS232_HAVE_HOST_BACKEND
+        assert(strcmp(picotron_host_device(card), "localhost:41999") == 0);
+#else
+        assert(picotron_host_device(card)[0] == '\0');
+#endif
+        send_key(&overlay, SDLK_SPACE);
+        assert(config.picotron_uart == PICOTRON_UART_20);
+        assert(picotron_uart_base(card) == PICOTRON_UART_20);
+        send_key(&overlay, SDLK_SPACE);
+        assert(config.picotron_uart == PICOTRON_UART_80);
+        config.rs232 = true;
+        send_key(&overlay, SDLK_SPACE);
+        assert(config.picotron_uart == PICOTRON_UART_20);
+        send_key(&overlay, SDLK_SPACE);
+        assert(config.picotron_uart == PICOTRON_UART_20);
+        config.rs232 = false;
+        send_key(&overlay, SDLK_RETURN);
+        assert(!config.picotron && !picotron_connected(card));
+        config.picotron_tcp_port = 0;
+        overlay_set_picotron(&overlay, NULL);
+        picotron_destroy(card);
+        for (int row = 14; row > 8; --row)
+            send_key(&overlay, SDLK_UP);
+        assert(overlay.row == 8);
+    }
 
     /* Port-mapped FDC changes request a full guest reset only after the
      * new I/O gate is active. */

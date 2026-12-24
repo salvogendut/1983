@@ -105,7 +105,7 @@ check_PROGRAMS = test-cartridge$(EXEEXT) test-cassette$(EXEEXT) \
 	test-psg$(EXEEXT) test-scc$(EXEEXT) test-rtc$(EXEEXT) \
 	test-gifcap$(EXEEXT) test-rs232$(EXEEXT) \
 	test-rs232dev$(EXEEXT) test-serial$(EXEEXT) \
-	test-z80-io$(EXEEXT)
+	test-picotron$(EXEEXT) test-z80-io$(EXEEXT)
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
@@ -141,13 +141,14 @@ am_1983_OBJECTS = src/1983-config.$(OBJEXT) \
 	src/1983-megaflash.$(OBJEXT) src/1983-models.$(OBJEXT) \
 	src/1983-msx.$(OBJEXT) src/1983-msx_scsi.$(OBJEXT) \
 	src/1983-notify.$(OBJEXT) src/1983-overlay.$(OBJEXT) \
-	src/1983-paste.$(OBJEXT) src/1983-psg.$(OBJEXT) \
-	src/1983-rs232.$(OBJEXT) src/1983-rs232_dev.$(OBJEXT) \
-	src/1983-rtc.$(OBJEXT) src/1983-scc.$(OBJEXT) \
-	src/1983-scsi_disk.$(OBJEXT) src/1983-sdcard.$(OBJEXT) \
-	src/1983-sd_mapper.$(OBJEXT) src/1983-serial_8251.$(OBJEXT) \
-	src/1983-serial_8254.$(OBJEXT) src/1983-sunrise.$(OBJEXT) \
-	src/1983-tc8566.$(OBJEXT) src/1983-ui.$(OBJEXT) \
+	src/1983-paste.$(OBJEXT) src/1983-picotron.$(OBJEXT) \
+	src/1983-psg.$(OBJEXT) src/1983-rs232.$(OBJEXT) \
+	src/1983-rs232_dev.$(OBJEXT) src/1983-rtc.$(OBJEXT) \
+	src/1983-scc.$(OBJEXT) src/1983-scsi_disk.$(OBJEXT) \
+	src/1983-sdcard.$(OBJEXT) src/1983-sd_mapper.$(OBJEXT) \
+	src/1983-serial_8251.$(OBJEXT) src/1983-serial_8254.$(OBJEXT) \
+	src/1983-sunrise.$(OBJEXT) src/1983-tc8566.$(OBJEXT) \
+	src/1983-u16550.$(OBJEXT) src/1983-ui.$(OBJEXT) \
 	src/1983-unapinet.$(OBJEXT) src/1983-vdp.$(OBJEXT) \
 	src/1983-v9990.$(OBJEXT) src/1983-wd2793.$(OBJEXT) \
 	src/1983-z80.$(OBJEXT)
@@ -297,6 +298,7 @@ am_test_overlay_OBJECTS =  \
 	src/test_overlay-msx_scsi.$(OBJEXT) \
 	src/test_overlay-notify.$(OBJEXT) \
 	src/test_overlay-overlay.$(OBJEXT) \
+	src/test_overlay-picotron.$(OBJEXT) \
 	src/test_overlay-psg.$(OBJEXT) \
 	src/test_overlay-rs232.$(OBJEXT) \
 	src/test_overlay-rs232_dev.$(OBJEXT) \
@@ -308,6 +310,7 @@ am_test_overlay_OBJECTS =  \
 	src/test_overlay-serial_8254.$(OBJEXT) \
 	src/test_overlay-sunrise.$(OBJEXT) \
 	src/test_overlay-tc8566.$(OBJEXT) \
+	src/test_overlay-u16550.$(OBJEXT) \
 	src/test_overlay-ui.$(OBJEXT) \
 	src/test_overlay-unapinet.$(OBJEXT) \
 	src/test_overlay-vdp.$(OBJEXT) \
@@ -338,6 +341,15 @@ test_paste_OBJECTS = $(am_test_paste_OBJECTS)
 test_paste_LDADD = $(LDADD)
 test_paste_LINK = $(CCLD) $(test_paste_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) \
 	$(LDFLAGS) -o $@
+am_test_picotron_OBJECTS =  \
+	diagnostics/test_picotron-test_picotron.$(OBJEXT) \
+	src/test_picotron-picotron.$(OBJEXT) \
+	src/test_picotron-rs232.$(OBJEXT) \
+	src/test_picotron-u16550.$(OBJEXT)
+test_picotron_OBJECTS = $(am_test_picotron_OBJECTS)
+test_picotron_LDADD = $(LDADD)
+test_picotron_LINK = $(CCLD) $(test_picotron_CFLAGS) $(CFLAGS) \
+	$(AM_LDFLAGS) $(LDFLAGS) -o $@
 am_test_psg_OBJECTS = diagnostics/test_psg-test_psg.$(OBJEXT) \
 	src/test_psg-psg.$(OBJEXT)
 test_psg_OBJECTS = $(am_test_psg_OBJECTS)
@@ -482,6 +494,7 @@ am__depfiles_remade = diagnostics/$(DEPDIR)/test_ata-test_ata.Po \
 	diagnostics/$(DEPDIR)/test_msx-test_msx.Po \
 	diagnostics/$(DEPDIR)/test_overlay-test_overlay.Po \
 	diagnostics/$(DEPDIR)/test_paste-test_paste.Po \
+	diagnostics/$(DEPDIR)/test_picotron-test_picotron.Po \
 	diagnostics/$(DEPDIR)/test_psg-test_psg.Po \
 	diagnostics/$(DEPDIR)/test_rs232-test_rs232.Po \
 	diagnostics/$(DEPDIR)/test_rs232dev-test_rs232_dev.Po \
@@ -508,17 +521,18 @@ am__depfiles_remade = diagnostics/$(DEPDIR)/test_ata-test_ata.Po \
 	src/$(DEPDIR)/1983-models.Po src/$(DEPDIR)/1983-msx.Po \
 	src/$(DEPDIR)/1983-msx_scsi.Po src/$(DEPDIR)/1983-notify.Po \
 	src/$(DEPDIR)/1983-overlay.Po src/$(DEPDIR)/1983-paste.Po \
-	src/$(DEPDIR)/1983-psg.Po src/$(DEPDIR)/1983-rs232.Po \
-	src/$(DEPDIR)/1983-rs232_dev.Po src/$(DEPDIR)/1983-rtc.Po \
-	src/$(DEPDIR)/1983-scc.Po src/$(DEPDIR)/1983-scsi_disk.Po \
+	src/$(DEPDIR)/1983-picotron.Po src/$(DEPDIR)/1983-psg.Po \
+	src/$(DEPDIR)/1983-rs232.Po src/$(DEPDIR)/1983-rs232_dev.Po \
+	src/$(DEPDIR)/1983-rtc.Po src/$(DEPDIR)/1983-scc.Po \
+	src/$(DEPDIR)/1983-scsi_disk.Po \
 	src/$(DEPDIR)/1983-sd_mapper.Po src/$(DEPDIR)/1983-sdcard.Po \
 	src/$(DEPDIR)/1983-serial_8251.Po \
 	src/$(DEPDIR)/1983-serial_8254.Po \
 	src/$(DEPDIR)/1983-sunrise.Po src/$(DEPDIR)/1983-tc8566.Po \
-	src/$(DEPDIR)/1983-ui.Po src/$(DEPDIR)/1983-unapinet.Po \
-	src/$(DEPDIR)/1983-v9990.Po src/$(DEPDIR)/1983-vdp.Po \
-	src/$(DEPDIR)/1983-wd2793.Po src/$(DEPDIR)/1983-z80.Po \
-	src/$(DEPDIR)/test_ata-ata.Po \
+	src/$(DEPDIR)/1983-u16550.Po src/$(DEPDIR)/1983-ui.Po \
+	src/$(DEPDIR)/1983-unapinet.Po src/$(DEPDIR)/1983-v9990.Po \
+	src/$(DEPDIR)/1983-vdp.Po src/$(DEPDIR)/1983-wd2793.Po \
+	src/$(DEPDIR)/1983-z80.Po src/$(DEPDIR)/test_ata-ata.Po \
 	src/$(DEPDIR)/test_cartridge-cartridge.Po \
 	src/$(DEPDIR)/test_cartridge-scc.Po \
 	src/$(DEPDIR)/test_cassette-cassette.Po \
@@ -613,6 +627,7 @@ am__depfiles_remade = diagnostics/$(DEPDIR)/test_ata-test_ata.Po \
 	src/$(DEPDIR)/test_overlay-msx_scsi.Po \
 	src/$(DEPDIR)/test_overlay-notify.Po \
 	src/$(DEPDIR)/test_overlay-overlay.Po \
+	src/$(DEPDIR)/test_overlay-picotron.Po \
 	src/$(DEPDIR)/test_overlay-psg.Po \
 	src/$(DEPDIR)/test_overlay-rs232.Po \
 	src/$(DEPDIR)/test_overlay-rs232_dev.Po \
@@ -625,6 +640,7 @@ am__depfiles_remade = diagnostics/$(DEPDIR)/test_ata-test_ata.Po \
 	src/$(DEPDIR)/test_overlay-serial_8254.Po \
 	src/$(DEPDIR)/test_overlay-sunrise.Po \
 	src/$(DEPDIR)/test_overlay-tc8566.Po \
+	src/$(DEPDIR)/test_overlay-u16550.Po \
 	src/$(DEPDIR)/test_overlay-ui.Po \
 	src/$(DEPDIR)/test_overlay-unapinet.Po \
 	src/$(DEPDIR)/test_overlay-v9990.Po \
@@ -650,7 +666,11 @@ am__depfiles_remade = diagnostics/$(DEPDIR)/test_ata-test_ata.Po \
 	src/$(DEPDIR)/test_paste-v9990.Po \
 	src/$(DEPDIR)/test_paste-vdp.Po \
 	src/$(DEPDIR)/test_paste-wd2793.Po \
-	src/$(DEPDIR)/test_paste-z80.Po src/$(DEPDIR)/test_psg-psg.Po \
+	src/$(DEPDIR)/test_paste-z80.Po \
+	src/$(DEPDIR)/test_picotron-picotron.Po \
+	src/$(DEPDIR)/test_picotron-rs232.Po \
+	src/$(DEPDIR)/test_picotron-u16550.Po \
+	src/$(DEPDIR)/test_psg-psg.Po \
 	src/$(DEPDIR)/test_rs232-rs232.Po \
 	src/$(DEPDIR)/test_rs232dev-rs232.Po \
 	src/$(DEPDIR)/test_rs232dev-rs232_dev.Po \
@@ -698,9 +718,9 @@ SOURCES = $(1983_SOURCES) $(test_ata_SOURCES) \
 	$(test_kbd_SOURCES) $(test_megaflash_SOURCES) \
 	$(test_models_SOURCES) $(test_msx_SOURCES) \
 	$(test_overlay_SOURCES) $(test_paste_SOURCES) \
-	$(test_psg_SOURCES) $(test_rs232_SOURCES) \
-	$(test_rs232dev_SOURCES) $(test_rtc_SOURCES) \
-	$(test_scc_SOURCES) $(test_scsi_SOURCES) \
+	$(test_picotron_SOURCES) $(test_psg_SOURCES) \
+	$(test_rs232_SOURCES) $(test_rs232dev_SOURCES) \
+	$(test_rtc_SOURCES) $(test_scc_SOURCES) $(test_scsi_SOURCES) \
 	$(test_sd_mapper_SOURCES) $(test_sdcard_SOURCES) \
 	$(test_serial_SOURCES) $(test_sunrise_SOURCES) \
 	$(test_tc8566_SOURCES) $(test_unapinet_SOURCES) \
@@ -713,9 +733,9 @@ DIST_SOURCES = $(1983_SOURCES) $(test_ata_SOURCES) \
 	$(test_kbd_SOURCES) $(test_megaflash_SOURCES) \
 	$(test_models_SOURCES) $(test_msx_SOURCES) \
 	$(test_overlay_SOURCES) $(test_paste_SOURCES) \
-	$(test_psg_SOURCES) $(test_rs232_SOURCES) \
-	$(test_rs232dev_SOURCES) $(test_rtc_SOURCES) \
-	$(test_scc_SOURCES) $(test_scsi_SOURCES) \
+	$(test_picotron_SOURCES) $(test_psg_SOURCES) \
+	$(test_rs232_SOURCES) $(test_rs232dev_SOURCES) \
+	$(test_rtc_SOURCES) $(test_scc_SOURCES) $(test_scsi_SOURCES) \
 	$(test_sd_mapper_SOURCES) $(test_sdcard_SOURCES) \
 	$(test_serial_SOURCES) $(test_sunrise_SOURCES) \
 	$(test_tc8566_SOURCES) $(test_unapinet_SOURCES) \
@@ -1121,6 +1141,7 @@ AM_LDFLAGS = $(WIN_STACK_LDFLAGS)
 	src/notify.c \
 	src/overlay.c \
 	src/paste.c \
+	src/picotron.c \
 	src/psg.c \
 	src/rs232.c \
 	src/rs232_dev.c \
@@ -1133,6 +1154,7 @@ AM_LDFLAGS = $(WIN_STACK_LDFLAGS)
 	src/serial_8254.c \
 	src/sunrise.c \
 	src/tc8566.c \
+	src/u16550.c \
 	src/ui.c \
 	src/unapinet.c \
 	src/vdp.c \
@@ -1161,6 +1183,7 @@ noinst_HEADERS = \
 	src/overlay.h \
 	src/paste.h \
 	src/psg.h \
+	src/picotron.h \
 	src/rs232.h \
 	src/rs232_dev.h \
 	src/rtc.h \
@@ -1175,6 +1198,7 @@ noinst_HEADERS = \
 	src/tc8566.h \
 	src/shutter_wav.h \
 	src/types.h \
+	src/u16550.h \
 	src/ui.h \
 	src/unapinet.h \
 	src/vdp.h \
@@ -1250,7 +1274,7 @@ test_kbd_LDADD = $(SDL3_LIBS)
 test_paste_SOURCES = diagnostics/test_paste.c src/cartridge.c src/cassette.c src/ata.c src/floppy.c src/megaflash.c src/msx.c src/msx_scsi.c src/paste.c src/psg.c src/rtc.c src/scc.c src/scsi_disk.c src/sdcard.c src/sd_mapper.c src/sunrise.c src/tc8566.c src/vdp.c src/v9990.c src/wd2793.c src/z80.c
 test_paste_CPPFLAGS = -I$(top_srcdir)/src
 test_paste_CFLAGS = $(AM_CFLAGS) -Wall -Wextra -Wpedantic
-test_overlay_SOURCES = diagnostics/test_overlay.c src/config.c src/cartridge.c src/cassette.c src/ata.c src/floppy.c src/display.c src/leds.c src/megaflash.c src/models.c src/msx.c src/msx_scsi.c src/notify.c src/overlay.c src/psg.c src/rs232.c src/rs232_dev.c src/rtc.c src/scc.c src/scsi_disk.c src/sdcard.c src/sd_mapper.c src/serial_8251.c src/serial_8254.c src/sunrise.c src/tc8566.c src/ui.c src/unapinet.c src/vdp.c src/v9990.c src/wd2793.c src/z80.c
+test_overlay_SOURCES = diagnostics/test_overlay.c src/config.c src/cartridge.c src/cassette.c src/ata.c src/floppy.c src/display.c src/leds.c src/megaflash.c src/models.c src/msx.c src/msx_scsi.c src/notify.c src/overlay.c src/picotron.c src/psg.c src/rs232.c src/rs232_dev.c src/rtc.c src/scc.c src/scsi_disk.c src/sdcard.c src/sd_mapper.c src/serial_8251.c src/serial_8254.c src/sunrise.c src/tc8566.c src/u16550.c src/ui.c src/unapinet.c src/vdp.c src/v9990.c src/wd2793.c src/z80.c
 test_overlay_CPPFLAGS = -I$(top_srcdir)/src
 test_overlay_CFLAGS = $(AM_CFLAGS) $(SDL3_CFLAGS) -Wall -Wextra -Wpedantic
 test_overlay_LDADD = $(SDL3_LIBS) $(NETWORK_LIBS) -lm
@@ -1281,6 +1305,9 @@ test_serial_CFLAGS = $(AM_CFLAGS) -Wall -Wextra -Wpedantic
 test_rs232dev_SOURCES = diagnostics/test_rs232_dev.c src/rs232.c src/rs232_dev.c src/serial_8251.c src/serial_8254.c
 test_rs232dev_CPPFLAGS = -I$(top_srcdir)/src
 test_rs232dev_CFLAGS = $(AM_CFLAGS) -Wall -Wextra -Wpedantic
+test_picotron_SOURCES = diagnostics/test_picotron.c src/picotron.c src/rs232.c src/u16550.c
+test_picotron_CPPFLAGS = -I$(top_srcdir)/src
+test_picotron_CFLAGS = $(AM_CFLAGS) -Wall -Wextra -Wpedantic
 desktopdir = $(datadir)/applications
 dist_desktop_DATA = io.github.salvogendut.Emulator1983.desktop
 metainfodir = $(datadir)/metainfo
@@ -1477,6 +1504,8 @@ src/1983-overlay.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/1983-paste.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
+src/1983-picotron.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
 src/1983-psg.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/1983-rs232.$(OBJEXT): src/$(am__dirstamp) \
@@ -1500,6 +1529,8 @@ src/1983-serial_8254.$(OBJEXT): src/$(am__dirstamp) \
 src/1983-sunrise.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/1983-tc8566.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
+src/1983-u16550.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/1983-ui.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
@@ -1806,6 +1837,8 @@ src/test_overlay-notify.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/test_overlay-overlay.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
+src/test_overlay-picotron.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
 src/test_overlay-psg.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/test_overlay-rs232.$(OBJEXT): src/$(am__dirstamp) \
@@ -1829,6 +1862,8 @@ src/test_overlay-serial_8254.$(OBJEXT): src/$(am__dirstamp) \
 src/test_overlay-sunrise.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/test_overlay-tc8566.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
+src/test_overlay-u16550.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/test_overlay-ui.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
@@ -1893,6 +1928,19 @@ src/test_paste-z80.$(OBJEXT): src/$(am__dirstamp) \
 test-paste$(EXEEXT): $(test_paste_OBJECTS) $(test_paste_DEPENDENCIES) $(EXTRA_test_paste_DEPENDENCIES) 
 	@rm -f test-paste$(EXEEXT)
 	$(AM_V_CCLD)$(test_paste_LINK) $(test_paste_OBJECTS) $(test_paste_LDADD) $(LIBS)
+diagnostics/test_picotron-test_picotron.$(OBJEXT):  \
+	diagnostics/$(am__dirstamp) \
+	diagnostics/$(DEPDIR)/$(am__dirstamp)
+src/test_picotron-picotron.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
+src/test_picotron-rs232.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
+src/test_picotron-u16550.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
+
+test-picotron$(EXEEXT): $(test_picotron_OBJECTS) $(test_picotron_DEPENDENCIES) $(EXTRA_test_picotron_DEPENDENCIES) 
+	@rm -f test-picotron$(EXEEXT)
+	$(AM_V_CCLD)$(test_picotron_LINK) $(test_picotron_OBJECTS) $(test_picotron_LDADD) $(LIBS)
 diagnostics/test_psg-test_psg.$(OBJEXT): diagnostics/$(am__dirstamp) \
 	diagnostics/$(DEPDIR)/$(am__dirstamp)
 src/test_psg-psg.$(OBJEXT): src/$(am__dirstamp) \
@@ -1949,7 +1997,7 @@ src/test_scsi-msx_scsi.$(OBJEXT): src/$(am__dirstamp) \
 src/test_scsi-scsi_disk.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 
-test-scsi$(EXEEXT): $(test_scsi_OBJECTS) $(test_scsi_DEPENDENCIES) $(EXTRA_test_scsi_DEPENDENCIES)
+test-scsi$(EXEEXT): $(test_scsi_OBJECTS) $(test_scsi_DEPENDENCIES) $(EXTRA_test_scsi_DEPENDENCIES) 
 	@rm -f test-scsi$(EXEEXT)
 	$(AM_V_CCLD)$(test_scsi_LINK) $(test_scsi_OBJECTS) $(test_scsi_LDADD) $(LIBS)
 diagnostics/test_sd_mapper-test_sd_mapper.$(OBJEXT):  \
@@ -2002,7 +2050,7 @@ src/test_tc8566-floppy.$(OBJEXT): src/$(am__dirstamp) \
 src/test_tc8566-tc8566.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 
-test-tc8566$(EXEEXT): $(test_tc8566_OBJECTS) $(test_tc8566_DEPENDENCIES) $(EXTRA_test_tc8566_DEPENDENCIES)
+test-tc8566$(EXEEXT): $(test_tc8566_OBJECTS) $(test_tc8566_DEPENDENCIES) $(EXTRA_test_tc8566_DEPENDENCIES) 
 	@rm -f test-tc8566$(EXEEXT)
 	$(AM_V_CCLD)$(test_tc8566_LINK) $(test_tc8566_OBJECTS) $(test_tc8566_LDADD) $(LIBS)
 diagnostics/test_unapinet-test_unapinet.$(OBJEXT):  \
@@ -2020,7 +2068,7 @@ diagnostics/test_v9990-test_v9990.$(OBJEXT):  \
 src/test_v9990-v9990.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 
-test-v9990$(EXEEXT): $(test_v9990_OBJECTS) $(test_v9990_DEPENDENCIES) $(EXTRA_test_v9990_DEPENDENCIES)
+test-v9990$(EXEEXT): $(test_v9990_OBJECTS) $(test_v9990_DEPENDENCIES) $(EXTRA_test_v9990_DEPENDENCIES) 
 	@rm -f test-v9990$(EXEEXT)
 	$(AM_V_CCLD)$(test_v9990_LINK) $(test_v9990_OBJECTS) $(test_v9990_LDADD) $(LIBS)
 diagnostics/test_vdp-test_vdp.$(OBJEXT): diagnostics/$(am__dirstamp) \
@@ -2048,7 +2096,7 @@ diagnostics/test_z80_io-test_z80_io.$(OBJEXT):  \
 src/test_z80_io-z80.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 
-test-z80-io$(EXEEXT): $(test_z80_io_OBJECTS) $(test_z80_io_DEPENDENCIES) $(EXTRA_test_z80_io_DEPENDENCIES)
+test-z80-io$(EXEEXT): $(test_z80_io_OBJECTS) $(test_z80_io_DEPENDENCIES) $(EXTRA_test_z80_io_DEPENDENCIES) 
 	@rm -f test-z80-io$(EXEEXT)
 	$(AM_V_CCLD)$(test_z80_io_LINK) $(test_z80_io_OBJECTS) $(test_z80_io_LDADD) $(LIBS)
 
@@ -2073,6 +2121,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@diagnostics/$(DEPDIR)/test_msx-test_msx.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@diagnostics/$(DEPDIR)/test_overlay-test_overlay.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@diagnostics/$(DEPDIR)/test_paste-test_paste.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@diagnostics/$(DEPDIR)/test_picotron-test_picotron.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@diagnostics/$(DEPDIR)/test_psg-test_psg.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@diagnostics/$(DEPDIR)/test_rs232-test_rs232.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@diagnostics/$(DEPDIR)/test_rs232dev-test_rs232_dev.Po@am__quote@ # am--include-marker
@@ -2109,6 +2158,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-notify.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-overlay.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-paste.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-picotron.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-psg.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-rs232.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-rs232_dev.Po@am__quote@ # am--include-marker
@@ -2121,6 +2171,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-serial_8254.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-sunrise.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-tc8566.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-u16550.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-ui.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-unapinet.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/1983-v9990.Po@am__quote@ # am--include-marker
@@ -2230,6 +2281,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-msx_scsi.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-notify.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-overlay.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-picotron.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-psg.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-rs232.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-rs232_dev.Po@am__quote@ # am--include-marker
@@ -2242,6 +2294,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-serial_8254.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-sunrise.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-tc8566.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-u16550.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-ui.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-unapinet.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_overlay-v9990.Po@am__quote@ # am--include-marker
@@ -2268,6 +2321,9 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_paste-vdp.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_paste-wd2793.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_paste-z80.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_picotron-picotron.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_picotron-rs232.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_picotron-u16550.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_psg-psg.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_rs232-rs232.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@src/$(DEPDIR)/test_rs232dev-rs232.Po@am__quote@ # am--include-marker
@@ -2596,6 +2652,20 @@ src/1983-paste.obj: src/paste.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -c -o src/1983-paste.obj `if test -f 'src/paste.c'; then $(CYGPATH_W) 'src/paste.c'; else $(CYGPATH_W) '$(srcdir)/src/paste.c'; fi`
 
+src/1983-picotron.o: src/picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -MT src/1983-picotron.o -MD -MP -MF src/$(DEPDIR)/1983-picotron.Tpo -c -o src/1983-picotron.o `test -f 'src/picotron.c' || echo '$(srcdir)/'`src/picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/1983-picotron.Tpo src/$(DEPDIR)/1983-picotron.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/picotron.c' object='src/1983-picotron.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -c -o src/1983-picotron.o `test -f 'src/picotron.c' || echo '$(srcdir)/'`src/picotron.c
+
+src/1983-picotron.obj: src/picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -MT src/1983-picotron.obj -MD -MP -MF src/$(DEPDIR)/1983-picotron.Tpo -c -o src/1983-picotron.obj `if test -f 'src/picotron.c'; then $(CYGPATH_W) 'src/picotron.c'; else $(CYGPATH_W) '$(srcdir)/src/picotron.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/1983-picotron.Tpo src/$(DEPDIR)/1983-picotron.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/picotron.c' object='src/1983-picotron.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -c -o src/1983-picotron.obj `if test -f 'src/picotron.c'; then $(CYGPATH_W) 'src/picotron.c'; else $(CYGPATH_W) '$(srcdir)/src/picotron.c'; fi`
+
 src/1983-psg.o: src/psg.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -MT src/1983-psg.o -MD -MP -MF src/$(DEPDIR)/1983-psg.Tpo -c -o src/1983-psg.o `test -f 'src/psg.c' || echo '$(srcdir)/'`src/psg.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/1983-psg.Tpo src/$(DEPDIR)/1983-psg.Po
@@ -2763,6 +2833,20 @@ src/1983-tc8566.obj: src/tc8566.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/tc8566.c' object='src/1983-tc8566.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -c -o src/1983-tc8566.obj `if test -f 'src/tc8566.c'; then $(CYGPATH_W) 'src/tc8566.c'; else $(CYGPATH_W) '$(srcdir)/src/tc8566.c'; fi`
+
+src/1983-u16550.o: src/u16550.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -MT src/1983-u16550.o -MD -MP -MF src/$(DEPDIR)/1983-u16550.Tpo -c -o src/1983-u16550.o `test -f 'src/u16550.c' || echo '$(srcdir)/'`src/u16550.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/1983-u16550.Tpo src/$(DEPDIR)/1983-u16550.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/u16550.c' object='src/1983-u16550.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -c -o src/1983-u16550.o `test -f 'src/u16550.c' || echo '$(srcdir)/'`src/u16550.c
+
+src/1983-u16550.obj: src/u16550.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -MT src/1983-u16550.obj -MD -MP -MF src/$(DEPDIR)/1983-u16550.Tpo -c -o src/1983-u16550.obj `if test -f 'src/u16550.c'; then $(CYGPATH_W) 'src/u16550.c'; else $(CYGPATH_W) '$(srcdir)/src/u16550.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/1983-u16550.Tpo src/$(DEPDIR)/1983-u16550.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/u16550.c' object='src/1983-u16550.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -c -o src/1983-u16550.obj `if test -f 'src/u16550.c'; then $(CYGPATH_W) 'src/u16550.c'; else $(CYGPATH_W) '$(srcdir)/src/u16550.c'; fi`
 
 src/1983-ui.o: src/ui.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(1983_CPPFLAGS) $(CPPFLAGS) $(1983_CFLAGS) $(CFLAGS) -MT src/1983-ui.o -MD -MP -MF src/$(DEPDIR)/1983-ui.Tpo -c -o src/1983-ui.o `test -f 'src/ui.c' || echo '$(srcdir)/'`src/ui.c
@@ -4458,6 +4542,20 @@ src/test_overlay-overlay.obj: src/overlay.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -c -o src/test_overlay-overlay.obj `if test -f 'src/overlay.c'; then $(CYGPATH_W) 'src/overlay.c'; else $(CYGPATH_W) '$(srcdir)/src/overlay.c'; fi`
 
+src/test_overlay-picotron.o: src/picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -MT src/test_overlay-picotron.o -MD -MP -MF src/$(DEPDIR)/test_overlay-picotron.Tpo -c -o src/test_overlay-picotron.o `test -f 'src/picotron.c' || echo '$(srcdir)/'`src/picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/test_overlay-picotron.Tpo src/$(DEPDIR)/test_overlay-picotron.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/picotron.c' object='src/test_overlay-picotron.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -c -o src/test_overlay-picotron.o `test -f 'src/picotron.c' || echo '$(srcdir)/'`src/picotron.c
+
+src/test_overlay-picotron.obj: src/picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -MT src/test_overlay-picotron.obj -MD -MP -MF src/$(DEPDIR)/test_overlay-picotron.Tpo -c -o src/test_overlay-picotron.obj `if test -f 'src/picotron.c'; then $(CYGPATH_W) 'src/picotron.c'; else $(CYGPATH_W) '$(srcdir)/src/picotron.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/test_overlay-picotron.Tpo src/$(DEPDIR)/test_overlay-picotron.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/picotron.c' object='src/test_overlay-picotron.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -c -o src/test_overlay-picotron.obj `if test -f 'src/picotron.c'; then $(CYGPATH_W) 'src/picotron.c'; else $(CYGPATH_W) '$(srcdir)/src/picotron.c'; fi`
+
 src/test_overlay-psg.o: src/psg.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -MT src/test_overlay-psg.o -MD -MP -MF src/$(DEPDIR)/test_overlay-psg.Tpo -c -o src/test_overlay-psg.o `test -f 'src/psg.c' || echo '$(srcdir)/'`src/psg.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/test_overlay-psg.Tpo src/$(DEPDIR)/test_overlay-psg.Po
@@ -4625,6 +4723,20 @@ src/test_overlay-tc8566.obj: src/tc8566.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/tc8566.c' object='src/test_overlay-tc8566.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -c -o src/test_overlay-tc8566.obj `if test -f 'src/tc8566.c'; then $(CYGPATH_W) 'src/tc8566.c'; else $(CYGPATH_W) '$(srcdir)/src/tc8566.c'; fi`
+
+src/test_overlay-u16550.o: src/u16550.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -MT src/test_overlay-u16550.o -MD -MP -MF src/$(DEPDIR)/test_overlay-u16550.Tpo -c -o src/test_overlay-u16550.o `test -f 'src/u16550.c' || echo '$(srcdir)/'`src/u16550.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/test_overlay-u16550.Tpo src/$(DEPDIR)/test_overlay-u16550.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/u16550.c' object='src/test_overlay-u16550.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -c -o src/test_overlay-u16550.o `test -f 'src/u16550.c' || echo '$(srcdir)/'`src/u16550.c
+
+src/test_overlay-u16550.obj: src/u16550.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -MT src/test_overlay-u16550.obj -MD -MP -MF src/$(DEPDIR)/test_overlay-u16550.Tpo -c -o src/test_overlay-u16550.obj `if test -f 'src/u16550.c'; then $(CYGPATH_W) 'src/u16550.c'; else $(CYGPATH_W) '$(srcdir)/src/u16550.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/test_overlay-u16550.Tpo src/$(DEPDIR)/test_overlay-u16550.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/u16550.c' object='src/test_overlay-u16550.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -c -o src/test_overlay-u16550.obj `if test -f 'src/u16550.c'; then $(CYGPATH_W) 'src/u16550.c'; else $(CYGPATH_W) '$(srcdir)/src/u16550.c'; fi`
 
 src/test_overlay-ui.o: src/ui.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_overlay_CPPFLAGS) $(CPPFLAGS) $(test_overlay_CFLAGS) $(CFLAGS) -MT src/test_overlay-ui.o -MD -MP -MF src/$(DEPDIR)/test_overlay-ui.Tpo -c -o src/test_overlay-ui.o `test -f 'src/ui.c' || echo '$(srcdir)/'`src/ui.c
@@ -5003,6 +5115,62 @@ src/test_paste-z80.obj: src/z80.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/z80.c' object='src/test_paste-z80.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_paste_CPPFLAGS) $(CPPFLAGS) $(test_paste_CFLAGS) $(CFLAGS) -c -o src/test_paste-z80.obj `if test -f 'src/z80.c'; then $(CYGPATH_W) 'src/z80.c'; else $(CYGPATH_W) '$(srcdir)/src/z80.c'; fi`
+
+diagnostics/test_picotron-test_picotron.o: diagnostics/test_picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -MT diagnostics/test_picotron-test_picotron.o -MD -MP -MF diagnostics/$(DEPDIR)/test_picotron-test_picotron.Tpo -c -o diagnostics/test_picotron-test_picotron.o `test -f 'diagnostics/test_picotron.c' || echo '$(srcdir)/'`diagnostics/test_picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) diagnostics/$(DEPDIR)/test_picotron-test_picotron.Tpo diagnostics/$(DEPDIR)/test_picotron-test_picotron.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='diagnostics/test_picotron.c' object='diagnostics/test_picotron-test_picotron.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -c -o diagnostics/test_picotron-test_picotron.o `test -f 'diagnostics/test_picotron.c' || echo '$(srcdir)/'`diagnostics/test_picotron.c
+
+diagnostics/test_picotron-test_picotron.obj: diagnostics/test_picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -MT diagnostics/test_picotron-test_picotron.obj -MD -MP -MF diagnostics/$(DEPDIR)/test_picotron-test_picotron.Tpo -c -o diagnostics/test_picotron-test_picotron.obj `if test -f 'diagnostics/test_picotron.c'; then $(CYGPATH_W) 'diagnostics/test_picotron.c'; else $(CYGPATH_W) '$(srcdir)/diagnostics/test_picotron.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) diagnostics/$(DEPDIR)/test_picotron-test_picotron.Tpo diagnostics/$(DEPDIR)/test_picotron-test_picotron.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='diagnostics/test_picotron.c' object='diagnostics/test_picotron-test_picotron.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -c -o diagnostics/test_picotron-test_picotron.obj `if test -f 'diagnostics/test_picotron.c'; then $(CYGPATH_W) 'diagnostics/test_picotron.c'; else $(CYGPATH_W) '$(srcdir)/diagnostics/test_picotron.c'; fi`
+
+src/test_picotron-picotron.o: src/picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -MT src/test_picotron-picotron.o -MD -MP -MF src/$(DEPDIR)/test_picotron-picotron.Tpo -c -o src/test_picotron-picotron.o `test -f 'src/picotron.c' || echo '$(srcdir)/'`src/picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/test_picotron-picotron.Tpo src/$(DEPDIR)/test_picotron-picotron.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/picotron.c' object='src/test_picotron-picotron.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -c -o src/test_picotron-picotron.o `test -f 'src/picotron.c' || echo '$(srcdir)/'`src/picotron.c
+
+src/test_picotron-picotron.obj: src/picotron.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -MT src/test_picotron-picotron.obj -MD -MP -MF src/$(DEPDIR)/test_picotron-picotron.Tpo -c -o src/test_picotron-picotron.obj `if test -f 'src/picotron.c'; then $(CYGPATH_W) 'src/picotron.c'; else $(CYGPATH_W) '$(srcdir)/src/picotron.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/test_picotron-picotron.Tpo src/$(DEPDIR)/test_picotron-picotron.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/picotron.c' object='src/test_picotron-picotron.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -c -o src/test_picotron-picotron.obj `if test -f 'src/picotron.c'; then $(CYGPATH_W) 'src/picotron.c'; else $(CYGPATH_W) '$(srcdir)/src/picotron.c'; fi`
+
+src/test_picotron-rs232.o: src/rs232.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -MT src/test_picotron-rs232.o -MD -MP -MF src/$(DEPDIR)/test_picotron-rs232.Tpo -c -o src/test_picotron-rs232.o `test -f 'src/rs232.c' || echo '$(srcdir)/'`src/rs232.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/test_picotron-rs232.Tpo src/$(DEPDIR)/test_picotron-rs232.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/rs232.c' object='src/test_picotron-rs232.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -c -o src/test_picotron-rs232.o `test -f 'src/rs232.c' || echo '$(srcdir)/'`src/rs232.c
+
+src/test_picotron-rs232.obj: src/rs232.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -MT src/test_picotron-rs232.obj -MD -MP -MF src/$(DEPDIR)/test_picotron-rs232.Tpo -c -o src/test_picotron-rs232.obj `if test -f 'src/rs232.c'; then $(CYGPATH_W) 'src/rs232.c'; else $(CYGPATH_W) '$(srcdir)/src/rs232.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/test_picotron-rs232.Tpo src/$(DEPDIR)/test_picotron-rs232.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/rs232.c' object='src/test_picotron-rs232.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -c -o src/test_picotron-rs232.obj `if test -f 'src/rs232.c'; then $(CYGPATH_W) 'src/rs232.c'; else $(CYGPATH_W) '$(srcdir)/src/rs232.c'; fi`
+
+src/test_picotron-u16550.o: src/u16550.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -MT src/test_picotron-u16550.o -MD -MP -MF src/$(DEPDIR)/test_picotron-u16550.Tpo -c -o src/test_picotron-u16550.o `test -f 'src/u16550.c' || echo '$(srcdir)/'`src/u16550.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/test_picotron-u16550.Tpo src/$(DEPDIR)/test_picotron-u16550.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/u16550.c' object='src/test_picotron-u16550.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -c -o src/test_picotron-u16550.o `test -f 'src/u16550.c' || echo '$(srcdir)/'`src/u16550.c
+
+src/test_picotron-u16550.obj: src/u16550.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -MT src/test_picotron-u16550.obj -MD -MP -MF src/$(DEPDIR)/test_picotron-u16550.Tpo -c -o src/test_picotron-u16550.obj `if test -f 'src/u16550.c'; then $(CYGPATH_W) 'src/u16550.c'; else $(CYGPATH_W) '$(srcdir)/src/u16550.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) src/$(DEPDIR)/test_picotron-u16550.Tpo src/$(DEPDIR)/test_picotron-u16550.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='src/u16550.c' object='src/test_picotron-u16550.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_picotron_CPPFLAGS) $(CPPFLAGS) $(test_picotron_CFLAGS) $(CFLAGS) -c -o src/test_picotron-u16550.obj `if test -f 'src/u16550.c'; then $(CYGPATH_W) 'src/u16550.c'; else $(CYGPATH_W) '$(srcdir)/src/u16550.c'; fi`
 
 diagnostics/test_psg-test_psg.o: diagnostics/test_psg.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_psg_CPPFLAGS) $(CPPFLAGS) $(test_psg_CFLAGS) $(CFLAGS) -MT diagnostics/test_psg-test_psg.o -MD -MP -MF diagnostics/$(DEPDIR)/test_psg-test_psg.Tpo -c -o diagnostics/test_psg-test_psg.o `test -f 'diagnostics/test_psg.c' || echo '$(srcdir)/'`diagnostics/test_psg.c
@@ -6230,6 +6398,13 @@ test-serial.log: test-serial$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+test-picotron.log: test-picotron$(EXEEXT)
+	@p='test-picotron$(EXEEXT)'; \
+	b='test-picotron'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 test-z80-io.log: test-z80-io$(EXEEXT)
 	@p='test-z80-io$(EXEEXT)'; \
 	b='test-z80-io'; \
@@ -6504,6 +6679,7 @@ distclean: distclean-am
 	-rm -f diagnostics/$(DEPDIR)/test_msx-test_msx.Po
 	-rm -f diagnostics/$(DEPDIR)/test_overlay-test_overlay.Po
 	-rm -f diagnostics/$(DEPDIR)/test_paste-test_paste.Po
+	-rm -f diagnostics/$(DEPDIR)/test_picotron-test_picotron.Po
 	-rm -f diagnostics/$(DEPDIR)/test_psg-test_psg.Po
 	-rm -f diagnostics/$(DEPDIR)/test_rs232-test_rs232.Po
 	-rm -f diagnostics/$(DEPDIR)/test_rs232dev-test_rs232_dev.Po
@@ -6540,6 +6716,7 @@ distclean: distclean-am
 	-rm -f src/$(DEPDIR)/1983-notify.Po
 	-rm -f src/$(DEPDIR)/1983-overlay.Po
 	-rm -f src/$(DEPDIR)/1983-paste.Po
+	-rm -f src/$(DEPDIR)/1983-picotron.Po
 	-rm -f src/$(DEPDIR)/1983-psg.Po
 	-rm -f src/$(DEPDIR)/1983-rs232.Po
 	-rm -f src/$(DEPDIR)/1983-rs232_dev.Po
@@ -6552,6 +6729,7 @@ distclean: distclean-am
 	-rm -f src/$(DEPDIR)/1983-serial_8254.Po
 	-rm -f src/$(DEPDIR)/1983-sunrise.Po
 	-rm -f src/$(DEPDIR)/1983-tc8566.Po
+	-rm -f src/$(DEPDIR)/1983-u16550.Po
 	-rm -f src/$(DEPDIR)/1983-ui.Po
 	-rm -f src/$(DEPDIR)/1983-unapinet.Po
 	-rm -f src/$(DEPDIR)/1983-v9990.Po
@@ -6661,6 +6839,7 @@ distclean: distclean-am
 	-rm -f src/$(DEPDIR)/test_overlay-msx_scsi.Po
 	-rm -f src/$(DEPDIR)/test_overlay-notify.Po
 	-rm -f src/$(DEPDIR)/test_overlay-overlay.Po
+	-rm -f src/$(DEPDIR)/test_overlay-picotron.Po
 	-rm -f src/$(DEPDIR)/test_overlay-psg.Po
 	-rm -f src/$(DEPDIR)/test_overlay-rs232.Po
 	-rm -f src/$(DEPDIR)/test_overlay-rs232_dev.Po
@@ -6673,6 +6852,7 @@ distclean: distclean-am
 	-rm -f src/$(DEPDIR)/test_overlay-serial_8254.Po
 	-rm -f src/$(DEPDIR)/test_overlay-sunrise.Po
 	-rm -f src/$(DEPDIR)/test_overlay-tc8566.Po
+	-rm -f src/$(DEPDIR)/test_overlay-u16550.Po
 	-rm -f src/$(DEPDIR)/test_overlay-ui.Po
 	-rm -f src/$(DEPDIR)/test_overlay-unapinet.Po
 	-rm -f src/$(DEPDIR)/test_overlay-v9990.Po
@@ -6699,6 +6879,9 @@ distclean: distclean-am
 	-rm -f src/$(DEPDIR)/test_paste-vdp.Po
 	-rm -f src/$(DEPDIR)/test_paste-wd2793.Po
 	-rm -f src/$(DEPDIR)/test_paste-z80.Po
+	-rm -f src/$(DEPDIR)/test_picotron-picotron.Po
+	-rm -f src/$(DEPDIR)/test_picotron-rs232.Po
+	-rm -f src/$(DEPDIR)/test_picotron-u16550.Po
 	-rm -f src/$(DEPDIR)/test_psg-psg.Po
 	-rm -f src/$(DEPDIR)/test_rs232-rs232.Po
 	-rm -f src/$(DEPDIR)/test_rs232dev-rs232.Po
@@ -6789,6 +6972,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f diagnostics/$(DEPDIR)/test_msx-test_msx.Po
 	-rm -f diagnostics/$(DEPDIR)/test_overlay-test_overlay.Po
 	-rm -f diagnostics/$(DEPDIR)/test_paste-test_paste.Po
+	-rm -f diagnostics/$(DEPDIR)/test_picotron-test_picotron.Po
 	-rm -f diagnostics/$(DEPDIR)/test_psg-test_psg.Po
 	-rm -f diagnostics/$(DEPDIR)/test_rs232-test_rs232.Po
 	-rm -f diagnostics/$(DEPDIR)/test_rs232dev-test_rs232_dev.Po
@@ -6825,6 +7009,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/$(DEPDIR)/1983-notify.Po
 	-rm -f src/$(DEPDIR)/1983-overlay.Po
 	-rm -f src/$(DEPDIR)/1983-paste.Po
+	-rm -f src/$(DEPDIR)/1983-picotron.Po
 	-rm -f src/$(DEPDIR)/1983-psg.Po
 	-rm -f src/$(DEPDIR)/1983-rs232.Po
 	-rm -f src/$(DEPDIR)/1983-rs232_dev.Po
@@ -6837,6 +7022,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/$(DEPDIR)/1983-serial_8254.Po
 	-rm -f src/$(DEPDIR)/1983-sunrise.Po
 	-rm -f src/$(DEPDIR)/1983-tc8566.Po
+	-rm -f src/$(DEPDIR)/1983-u16550.Po
 	-rm -f src/$(DEPDIR)/1983-ui.Po
 	-rm -f src/$(DEPDIR)/1983-unapinet.Po
 	-rm -f src/$(DEPDIR)/1983-v9990.Po
@@ -6946,6 +7132,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/$(DEPDIR)/test_overlay-msx_scsi.Po
 	-rm -f src/$(DEPDIR)/test_overlay-notify.Po
 	-rm -f src/$(DEPDIR)/test_overlay-overlay.Po
+	-rm -f src/$(DEPDIR)/test_overlay-picotron.Po
 	-rm -f src/$(DEPDIR)/test_overlay-psg.Po
 	-rm -f src/$(DEPDIR)/test_overlay-rs232.Po
 	-rm -f src/$(DEPDIR)/test_overlay-rs232_dev.Po
@@ -6958,6 +7145,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/$(DEPDIR)/test_overlay-serial_8254.Po
 	-rm -f src/$(DEPDIR)/test_overlay-sunrise.Po
 	-rm -f src/$(DEPDIR)/test_overlay-tc8566.Po
+	-rm -f src/$(DEPDIR)/test_overlay-u16550.Po
 	-rm -f src/$(DEPDIR)/test_overlay-ui.Po
 	-rm -f src/$(DEPDIR)/test_overlay-unapinet.Po
 	-rm -f src/$(DEPDIR)/test_overlay-v9990.Po
@@ -6984,6 +7172,9 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/$(DEPDIR)/test_paste-vdp.Po
 	-rm -f src/$(DEPDIR)/test_paste-wd2793.Po
 	-rm -f src/$(DEPDIR)/test_paste-z80.Po
+	-rm -f src/$(DEPDIR)/test_picotron-picotron.Po
+	-rm -f src/$(DEPDIR)/test_picotron-rs232.Po
+	-rm -f src/$(DEPDIR)/test_picotron-u16550.Po
 	-rm -f src/$(DEPDIR)/test_psg-psg.Po
 	-rm -f src/$(DEPDIR)/test_rs232-rs232.Po
 	-rm -f src/$(DEPDIR)/test_rs232dev-rs232.Po

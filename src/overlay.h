@@ -7,6 +7,7 @@
 #include "display.h"
 #include "models.h"
 #include "msx.h"
+#include "picotron.h"
 #include "rs232_dev.h"
 #include "unapinet.h"
 
@@ -75,6 +76,7 @@ typedef struct {
     MsxMachine *msx;
     UnapiNet *unapinet;
     Rs232Device *rs232dev;
+    PicotronCard *picotron;
 
     OverlayDialogTarget dialog_target;
     char dialog_path[PATH_MAX];
@@ -122,6 +124,8 @@ void overlay_init(Overlay *overlay, Config *config,
                   ModelCatalog *models, Display *display,
                   MsxMachine *msx, UnapiNet *unapinet,
                   Rs232Device *rs232dev);
+/* Attach the PICOTRON MSX cartridge so Extensions can connect it. */
+void overlay_set_picotron(Overlay *overlay, PicotronCard *picotron);
 bool overlay_handle_event(Overlay *overlay, const SDL_Event *event);
 bool overlay_take_machine_reset_request(Overlay *overlay);
 void overlay_tick(Overlay *overlay);
