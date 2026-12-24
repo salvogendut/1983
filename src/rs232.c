@@ -64,11 +64,15 @@ bool rs232_tx_push(Rs232 *r, u8 b) {
     r->tx_head = (r->tx_head + 1) & MASK;
     return true;
 }
-static bool tx_pop(Rs232 *r, u8 *out) {
+/* The host fds are non-blocking: peek a byte, and drop it from the ring
+ * only once the host has taken it, so EAGAIN never loses data. */
+static bool tx_peek(const Rs232 *r, u8 *out) {
     if (rsb_empty(r->tx_head, r->tx_tail)) return false;
     *out = r->tx_buf[r->tx_tail & MASK];
-    r->tx_tail = (r->tx_tail + 1) & MASK;
     return true;
+}
+static void tx_drop(Rs232 *r) {
+    r->tx_tail = (r->tx_tail + 1) & MASK;
 }
 #endif /* host backend */
 bool rs232_rx_has(const Rs232 *r) { return !rsb_empty(r->rx_head, r->rx_tail); }
@@ -209,9 +213,10 @@ static void poll_pty(Rs232 *r) {
         rx_push(r, c);
     }
     u8 c;
-    while (tx_pop(r, &c)) {
+    while (tx_peek(r, &c)) {
         ssize_t n = write(r->pty_master, &c, 1);
-        if (n < 0) break;
+        if (n != 1) break;
+        tx_drop(r);
     }
 }
 
@@ -240,14 +245,23 @@ static void poll_tcp(Rs232 *r) {
         rx_push(r, c);
     }
     u8 c;
-    while (tx_pop(r, &c)) {
+    while (tx_peek(r, &c)) {
         ssize_t n = send(r->tcp_client, &c, 1, MSG_NOSIGNAL);
-        if (n < 0) {
-            close(r->tcp_client);
-            r->tcp_client = -1;
-            fprintf(stderr, "rs232: TCP client disconnected\n");
-            return;
+        if (n == 1) {
+            tx_drop(r);
+            continue;
         }
+        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK ||
+                      errno == EINTR))
+            break;
+        read_eof = true;   /* the peer is gone */
+        break;
+    }
+    if (read_eof) {
+        /* Free the listener for the next client. */
+        close(r->tcp_client);
+        r->tcp_client = -1;
+        fprintf(stderr, "rs232: TCP client disconnected\n");
     }
 }
 #endif /* host backend */

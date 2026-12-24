@@ -85,6 +85,7 @@ enum {
     EXTENSION_RDF600,
     EXTENSION_POWERGRAPH_V9990,
     EXTENSION_POWERGRAPH_OUTPUT,
+    EXTENSION_PICOTRON,
     EXTENSION_ROWS
 };
 
@@ -325,6 +326,25 @@ static void cartridge_extension_text(const Config *config,
         }
     }
     snprintf(value, value_size, "Off (no free cartridge slot)");
+}
+
+static void picotron_extension_text(const Overlay *overlay,
+                                    char *value, size_t value_size) {
+    const Config *config = overlay->config;
+    int slot = cartridge_extension_slot(config, "PICOTRON MSX");
+    const char *host = overlay->picotron
+                     ? picotron_host_device(overlay->picotron) : "";
+
+    if (!config->picotron) {
+        snprintf(value, value_size, "Off");
+        return;
+    }
+    if (slot < 0) {
+        snprintf(value, value_size, "Off (no free cartridge slot)");
+        return;
+    }
+    snprintf(value, value_size, "Cart %d, %02Xh, %s", slot + 1,
+             config->picotron_uart, host[0] ? host : "no host link");
 }
 
 static void powergraph_extension_text(const Overlay *overlay,
@@ -975,6 +995,11 @@ static void item_text(const Overlay *overlay, int row,
                     powergraph_extension_text(
                         overlay, value, value_size);
                     break;
+                case EXTENSION_PICOTRON:
+                    snprintf(label, label_size, "PICOTRON MSX");
+                    picotron_extension_text(
+                        overlay, value, value_size);
+                    break;
                 case EXTENSION_POWERGRAPH_OUTPUT:
                     snprintf(label, label_size, "PowerGraph output");
                     snprintf(value, value_size, "%s",
@@ -1161,7 +1186,7 @@ static void configure_leds(const Config *config, const MsxMachine *msx) {
     leds_set_enabled(LED_SD_B,
                      config->sd_mapper || config->megaflash);
     leds_set_enabled(LED_NETWORK, config->tcpip_unapi);
-    leds_set_enabled(LED_RS232, config->rs232);
+    leds_set_enabled(LED_RS232, config->rs232 || config->picotron);
     leds_set_state(LED_POWER, true);
     leds_set_state(LED_CAPS, msx->caps_led);
     leds_set_state(LED_KANA, msx->kana_led);
@@ -1199,6 +1224,28 @@ static bool sync_rtc_persistence(Overlay *overlay) {
                       path) == 0;
     }
     return true;
+}
+
+/* Bring the PICOTRON cartridge in line with the configuration. The host
+ * link stays open while the card stays connected, so moving the UART or
+ * changing flow control does not disturb an attached terminal. */
+static void sync_picotron(Overlay *overlay) {
+    const Config *config = overlay->config;
+    PicotronCard *card = overlay->picotron;
+
+    if (!card)
+        return;
+    picotron_set_uart_base(card, (u8)config->picotron_uart);
+    picotron_set_flow(card, (PicotronFlow)config->picotron_flow);
+    if (config->picotron && !picotron_connected(card)) {
+        picotron_connect(card, PICOTRON_DEFAULT_LINK,
+                         config->picotron_tcp_port);
+        notify_post("PICOTRON MSX link: %s",
+                    picotron_host_device(card)[0]
+                    ? picotron_host_device(card) : "no host link");
+    } else if (!config->picotron && picotron_connected(card)) {
+        picotron_disconnect(card);
+    }
 }
 
 static void apply_config(Overlay *overlay) {
@@ -1343,6 +1390,7 @@ static void apply_config(Overlay *overlay) {
     msx_sd_mapper_set_ram_enabled(msx, config->sd_mapper_ram);
     msx_sd_mapper_set_alternate_driver(
         msx, config->sd_mapper_alternate_driver);
+    sync_picotron(overlay);
     if (overlay->unapinet &&
         unapinet_enabled(overlay->unapinet) != config->tcpip_unapi &&
         !unapinet_set_enabled(
@@ -2653,6 +2701,8 @@ static const char *model_transition_disabled_extension(
         return "MSX-MUSIC";
     if (current->rs232 && !target->rs232)
         return "RS-232C";
+    if (current->picotron && !target->picotron)
+        return "PICOTRON MSX";
     return NULL;
 }
 
@@ -4377,6 +4427,21 @@ static void edit_extension_settings(Overlay *overlay) {
         case EXTENSION_RDF600:
             open_rdf600_rom_dialog(overlay);
             break;
+        case EXTENSION_PICOTRON:
+            if (overlay->config->picotron_uart == PICOTRON_UART_20 &&
+                overlay->config->picotron && overlay->config->rs232) {
+                notify_post("80h is in use by the RS-232C interface");
+                break;
+            }
+            overlay->config->picotron_uart =
+                overlay->config->picotron_uart == PICOTRON_UART_80
+                ? PICOTRON_UART_20 : PICOTRON_UART_80;
+            notify_post("PICOTRON MSX UART at %02Xh-%02Xh",
+                        overlay->config->picotron_uart,
+                        overlay->config->picotron_uart + 7u);
+            overlay->dirty = true;
+            apply_config(overlay);
+            break;
         default:
             break;
     }
@@ -4714,6 +4779,12 @@ static void activate_item(Overlay *overlay) {
                     if (!toggle_second_floppy(overlay))
                         return;
                     break;
+                case EXTENSION_PICOTRON:
+                    if (!toggle_cartridge_extension(
+                            overlay, &config->picotron,
+                            "PICOTRON MSX"))
+                        return;
+                    break;
             }
             break;
         case OVERLAY_ADVANCED:
@@ -4868,6 +4939,18 @@ void overlay_init(Overlay *overlay, Config *config,
     apply_config(overlay);
     /* Initialization finishes before the first guest instruction. */
     overlay->machine_reset_requested = false;
+}
+
+void overlay_set_picotron(Overlay *overlay, PicotronCard *picotron) {
+    bool reset_requested;
+
+    if (!overlay)
+        return;
+    /* Attaching the card changes no machine state that needs a reset. */
+    reset_requested = overlay->machine_reset_requested;
+    overlay->picotron = picotron;
+    apply_config(overlay);
+    overlay->machine_reset_requested = reset_requested;
 }
 
 bool overlay_take_machine_reset_request(Overlay *overlay) {
@@ -5646,6 +5729,9 @@ static const char *section_hint(const Overlay *overlay) {
             }
             if (overlay->row == EXTENSION_RS232) {
                 return "Enable, then attach picocom/minicom to the host link.";
+            }
+            if (overlay->row == EXTENSION_PICOTRON) {
+                return "Enter connects; Space moves the UART (80h/20h); attach picocom to the link.";
             }
             if (overlay->row == EXTENSION_CDX2_ROM_SWITCH) {
                 return "Enter toggles the physical A14 jumper in a 32 KB EPROM.";

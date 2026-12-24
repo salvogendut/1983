@@ -1,4 +1,5 @@
 #include "config.h"
+#include "picotron.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -212,6 +213,8 @@ void config_defaults(Config *config) {
     config->scsi_image_mode = ATA_IMAGE_READ_ONLY;
     config->scsi_target_id = MSX_SCSI_DEFAULT_TARGET_ID;
     config->scsi_io_base = MSX_SCSI_DEFAULT_IO_BASE;
+    config->picotron_uart = PICOTRON_UART_80;
+    config->picotron_flow = PICOTRON_FLOW_NONE;
     config->sd_image_mode = SD_IMAGE_READ_ONLY;
     config->sd_mapper_ram = true;
     config->powergraph_video_source = MSX_VIDEO_SOURCE_AUTO;
@@ -229,6 +232,7 @@ void config_normalize(Config *config) {
         &config->cdx2,
         &config->rdf600,
         &config->powergraph_v9990,
+        &config->picotron,
     };
     unsigned connected = 0;
     unsigned cartridge_capacity = MSX_CARTRIDGE_SLOTS;
@@ -283,6 +287,17 @@ void config_normalize(Config *config) {
     if (config->msx_scsi && config->cdx2 &&
         config->scsi_io_base == MSX_SCSI_IO_BASE_D0)
         config->cdx2 = false;
+    if (config->picotron_uart != PICOTRON_UART_20)
+        config->picotron_uart = PICOTRON_UART_80;
+    /* The cartridge's 20h setting exists for machines whose MSX-standard
+     * RS-232C already decodes 80h-87h. */
+    if (config->picotron && config->rs232 &&
+        config->picotron_uart == PICOTRON_UART_80)
+        config->picotron_uart = PICOTRON_UART_20;
+    if (config->picotron_flow >= PICOTRON_FLOW_COUNT)
+        config->picotron_flow = PICOTRON_FLOW_NONE;
+    if (config->picotron_tcp_port < 0 || config->picotron_tcp_port > 65535)
+        config->picotron_tcp_port = 0;
     if (!msx_floppy_config_valid(config->model, &config->floppy)) {
         config->floppy.controller = MSX_FLOPPY_CONTROLLER_NONE;
         config->floppy.primary_slot = -1;
@@ -439,6 +454,17 @@ void config_load(Config *config, const char *path) {
                 parse_bool(value, config->tcpip_unapi);
         else if (strcmp(key, "rs232") == 0)
             config->rs232 = parse_bool(value, config->rs232);
+        else if (strcmp(key, "picotron") == 0)
+            config->picotron = parse_bool(value, config->picotron);
+        else if (strcmp(key, "picotron_uart") == 0)
+            config->picotron_uart =
+                (unsigned)strtoul(value, NULL, 16);
+        else if (strcmp(key, "picotron_flow") == 0)
+            config->picotron_flow =
+                strcmp(value, "rtscts") == 0
+                ? PICOTRON_FLOW_RTSCTS : PICOTRON_FLOW_NONE;
+        else if (strcmp(key, "picotron_tcp_port") == 0)
+            config->picotron_tcp_port = atoi(value);
         else if (strcmp(key, "cdx2") == 0)
             config->cdx2 = parse_bool(value, config->cdx2);
         else if (strcmp(key, "cdx2_rom_bank") == 0)
@@ -729,6 +755,14 @@ int config_save(const Config *config) {
             bool_name(config->tcpip_unapi));
     fprintf(file, "rs232 = %s\n",
             bool_name(config->rs232));
+    fprintf(file, "picotron = %s\n",
+            bool_name(config->picotron));
+    fprintf(file, "picotron_uart = %02X\n", config->picotron_uart);
+    fprintf(file, "picotron_flow = %s\n",
+            config->picotron_flow == PICOTRON_FLOW_RTSCTS
+            ? "rtscts" : "none");
+    fprintf(file, "picotron_tcp_port = %d\n",
+            config->picotron_tcp_port);
     fprintf(file, "cdx2 = %s\n",
             bool_name(config->cdx2));
     fprintf(file, "rdf600 = %s\n",
@@ -911,7 +945,8 @@ unsigned config_cartridge_extension_count(const Config *config) {
            (config->rs232 ? 1u : 0u) +
            (config->cdx2 ? 1u : 0u) +
            (config->rdf600 ? 1u : 0u) +
-           (config->powergraph_v9990 ? 1u : 0u);
+           (config->powergraph_v9990 ? 1u : 0u) +
+           (config->picotron ? 1u : 0u);
 }
 
 const char *config_cartridge_slot_owner(const Config *config,
@@ -947,6 +982,8 @@ const char *config_cartridge_slot_owner(const Config *config,
     if (config->powergraph_v9990 &&
         extension_count < MSX_CARTRIDGE_SLOTS)
         extensions[extension_count++] = "PowerGraph V9990";
+    if (config->picotron && extension_count < MSX_CARTRIDGE_SLOTS)
+        extensions[extension_count++] = "PICOTRON MSX";
 
     /*
      * Match the standard MSX/openMSX external-slot order: the first

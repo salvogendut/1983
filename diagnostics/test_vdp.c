@@ -725,6 +725,152 @@ static void test_backdrop_and_text_background_colours(void) {
     assert(pixel(&vdp, 8, 0) == COLOUR_LT_RED);
 }
 
+static u32 v9938_colour(u8 index) {
+    static MsxVdp reference;
+
+    vdp_init(&reference);
+    vdp_set_type(&reference, MSX_VDP_V9938);
+    vdp_reset(&reference);
+    reference.registers[7] = index & 0x0f;
+    return vdp_border_colour(&reference, 0);
+}
+
+/* TEXT 2 as MSX PICOTERM sets it up: names at 0000h, blink table at
+ * 0A00h, patterns at 1000h, 212 lines (26.5 rows). */
+static void setup_text2(MsxVdp *vdp) {
+    vdp_init(vdp);
+    vdp_set_type(vdp, MSX_VDP_V9938);
+    vdp_reset(vdp);
+    write_control_register(vdp, 0, 0x04);   /* M4 */
+    write_control_register(vdp, 1, 0x50);   /* display on, M1 */
+    write_control_register(vdp, 2, 0x03);
+    write_control_register(vdp, 3, 0x2f);
+    write_control_register(vdp, 10, 0x00);
+    write_control_register(vdp, 4, 0x02);
+    write_control_register(vdp, 7, 0xf4);   /* white on blue */
+    write_control_register(vdp, 9, 0x80);   /* LN: 212 lines */
+    write_control_register(vdp, 12, 0x62);  /* dark red on green */
+    /* Character 41h: the left six dots of its top line. */
+    vdp->vram[0x1000 + 0x41 * 8] = 0xfc;
+}
+
+static void test_v9938_text2(void) {
+    static MsxVdp vdp;
+    u32 white = v9938_colour(15);
+    u32 blue = v9938_colour(4);
+    u32 dark_red = v9938_colour(6);
+    u32 green = v9938_colour(2);
+    FILE *stream = tmpfile();
+    char buffer[4096];
+    char line[81];
+    long length;
+
+    assert(stream);
+    setup_text2(&vdp);
+    vdp.vram[0] = 0x41;                 /* row 0, column 0 */
+    vdp.vram[79] = 0x41;                /* row 0, column 79 */
+    vdp.vram[25 * 80] = 0x41;           /* row 25: a status line */
+    vdp.vram[26 * 80] = 0x41;           /* row 26: half visible */
+    vdp_render(&vdp);
+    assert(vdp.render_width == 512);
+    assert(vdp.render_height == 212);
+    assert(pixel(&vdp, 15, 0) == blue);         /* left border */
+    assert(pixel(&vdp, 16, 0) == white);
+    assert(pixel(&vdp, 21, 0) == white);
+    assert(pixel(&vdp, 22, 0) == blue);         /* column 1 is blank */
+    assert(pixel(&vdp, 16, 1) == blue);
+    assert(pixel(&vdp, 16 + 79 * 6, 0) == white);
+    assert(pixel(&vdp, 16 + 79 * 6 + 6, 0) == blue);  /* right border */
+    assert(pixel(&vdp, 16, 200) == white);
+    assert(pixel(&vdp, 16, 208) == white);
+
+    /* Without LN the screen is 192 lines; TEXT 1 stays 256 dots wide. */
+    write_control_register(&vdp, 9, 0x00);
+    vdp_render(&vdp);
+    assert(vdp.render_width == 512 && vdp.render_height == 192);
+    write_control_register(&vdp, 0, 0x00);
+    write_control_register(&vdp, 9, 0x80);
+    vdp_render(&vdp);
+    assert(vdp.render_width == 256 && vdp.render_height == 212);
+    write_control_register(&vdp, 0, 0x04);
+
+    /* Blink table: column 0 of row 0 and the first 48 columns of row 25.
+     * R#13 = F0h shows the blink colours permanently. */
+    vdp.vram[0x0a00] = 0x80;
+    for (unsigned i = 0; i < 6; ++i)
+        vdp.vram[0x0a00 + 25 * 10 + i] = 0xff;
+    vdp_render(&vdp);
+    assert(!vdp.blink_state);
+    assert(pixel(&vdp, 16, 0) == white);        /* R#13 = 0: no blink */
+    write_control_register(&vdp, 13, 0xf0);
+    assert(vdp.blink_state && vdp.blink_count == 0);
+    vdp_render(&vdp);
+    assert(pixel(&vdp, 16, 0) == dark_red);
+    assert(pixel(&vdp, 16, 1) == green);
+    assert(pixel(&vdp, 22, 0) == blue);         /* bit clear: plain */
+    assert(pixel(&vdp, 16, 200) == dark_red);
+    assert(pixel(&vdp, 16 + 47 * 6, 201) == green);
+    assert(pixel(&vdp, 16 + 48 * 6, 201) == blue);
+
+    /* A zero blink foreground takes the blink background. */
+    write_control_register(&vdp, 12, 0x02);
+    vdp_render(&vdp);
+    assert(pixel(&vdp, 16, 0) == green);
+    write_control_register(&vdp, 12, 0x62);
+
+    /* Alternating: one unit (ten frames) off, then two units on. */
+    write_control_register(&vdp, 13, 0x00);
+    assert(!vdp.blink_state);
+    write_control_register(&vdp, 13, 0x21);
+    assert(!vdp.blink_state && vdp.blink_count == 10);
+    for (unsigned frame = 0; frame < 9; ++frame)
+        vdp_begin_frame(&vdp, 71364, 313);
+    assert(!vdp.blink_state);
+    vdp_begin_frame(&vdp, 71364, 313);
+    assert(vdp.blink_state && vdp.blink_count == 20);
+    for (unsigned frame = 0; frame < 20; ++frame)
+        vdp_begin_frame(&vdp, 71364, 313);
+    assert(!vdp.blink_state && vdp.blink_count == 10);
+    /* Rewriting the period does not restart a running counter. */
+    vdp_begin_frame(&vdp, 71364, 313);
+    write_control_register(&vdp, 13, 0x21);
+    assert(vdp.blink_count == 9);
+    write_control_register(&vdp, 13, 0x00);
+
+    /* R#23 scrolls: with an offset of 8 lines, row 1 starts at line 0. */
+    memset(vdp.vram, 0, 0x0b00);
+    vdp.vram[80] = 0x41;
+    write_control_register(&vdp, 23, 8);
+    vdp_render(&vdp);
+    assert(pixel(&vdp, 16, 0) == white);
+    write_control_register(&vdp, 23, 0);
+
+    /* R#2 selects the name table in 4 KiB steps. */
+    vdp.vram[0x3000 + 2] = 0x41;
+    write_control_register(&vdp, 2, 0x0f);
+    vdp_render(&vdp);
+    assert(pixel(&vdp, 16 + 2 * 6, 0) == white);
+    write_control_register(&vdp, 2, 0x03);
+
+    /* The text dump reads 80 columns and 27 rows. */
+    memset(vdp.vram, ' ', 27 * 80);
+    memcpy(vdp.vram, "PICOTERM", 8);
+    memcpy(&vdp.vram[79], "!", 1);
+    memcpy(&vdp.vram[25 * 80], "Status", 6);
+    vdp_dump_screen_text(&vdp, stream);
+    rewind(stream);
+    length = (long)fread(buffer, 1, sizeof(buffer) - 1, stream);
+    buffer[length] = '\0';
+    assert(strstr(buffer, "[MSX text screen 80x27]\n") == buffer);
+    memset(line, ' ', 80);
+    memcpy(line, "PICOTERM", 8);
+    line[79] = '!';
+    line[80] = '\0';
+    assert(strstr(buffer, line) != NULL);
+    assert(strstr(buffer, "\nStatus\n") != NULL);
+    fclose(stream);
+}
+
 static void test_v9938_registers_and_status_selection(void) {
     MsxVdp vdp;
 
@@ -1986,6 +2132,7 @@ int main(void) {
     test_graphics_2_and_multicolour_mode_bits();
     test_backdrop_and_text_background_colours();
     test_dump_screen_text();
+    test_v9938_text2();
     test_v9938_registers_and_status_selection();
     test_v9958_identity_registers_and_rendering();
     test_v9938_retrace_status();

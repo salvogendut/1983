@@ -39,6 +39,11 @@ typedef struct {
     bool control_pending;
     bool palette_pending;
     bool irq;
+    /* TEXT 2 blink phase (R#13): true while blinking characters use the
+     * R#12 colours; blink_count counts frames to the next change, 0 when
+     * the phase is fixed. */
+    bool blink_state;
+    u8 blink_count;
     u16 command_x;
     u16 command_y;
     u16 command_origin_x;
@@ -96,7 +101,9 @@ void vdp_render(MsxVdp *vdp);
 /* SCREEN 6 alternates its two border colours on high-resolution dots. */
 u32  vdp_border_colour(const MsxVdp *vdp, unsigned high_res_phase);
 
-/* Decode a SCREEN 0 text-mode name table into ASCII (40x24) on `out`.
+/* Decode a SCREEN 0 text-mode name table into ASCII on `out`: 40 columns
+ * for TEXT 1, 80 for the V9938's TEXT 2, and 24 rows, or 27 when R#9 LN
+ * selects 212 lines (the last row is half visible).
  * Printable character codes 0x20-0x7e are emitted directly; anything else
  * becomes '.'. Prints a note and returns when the VDP is not in text mode. */
 void vdp_dump_screen_text(const MsxVdp *vdp, FILE *out);

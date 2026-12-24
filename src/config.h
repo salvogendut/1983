@@ -83,6 +83,11 @@ typedef struct {
     bool megaflash;
     bool tcpip_unapi;
     bool rs232;
+    /* PICOTRON/232/W MSX cartridge: DB9 16550 at 80h or 20h. */
+    bool picotron;
+    unsigned picotron_uart;     /* 0x80 or 0x20 */
+    unsigned picotron_flow;     /* PicotronFlow: far-end flow control */
+    int picotron_tcp_port;      /* > 0: TCP host link instead of a PTY */
     bool cdx2;
     bool rdf600;
     bool powergraph_v9990;

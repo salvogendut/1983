@@ -20,6 +20,7 @@
 #include "notify.h"
 #include "overlay.h"
 #include "paste.h"
+#include "picotron.h"
 #include "rs232_dev.h"
 #include "shutter_wav.h"
 #include "ui.h"
@@ -68,6 +69,10 @@ typedef struct {
     int sd_image_mode;
     int tcpip_unapi;
     int rs232;
+    int picotron;
+    int picotron_uart;
+    int picotron_flow;
+    int picotron_tcp_port;
     int cdx2;
     int msx_scsi;
     int scsi_target_id;
@@ -144,10 +149,13 @@ static void short_rom_filename(char *destination, size_t destination_size,
  * bridge and the RS-232C interface through one dispatcher. */
 static UnapiNet *g_unapinet;
 static Rs232Device *g_rs232dev;
+static PicotronCard *g_picotron;
 
 static bool g_io_read(void *context, u16 port, u8 *value) {
     (void)context;
     if (g_rs232dev && rs232dev_io_read(g_rs232dev, port, value))
+        return true;
+    if (g_picotron && picotron_io_read(g_picotron, port, value))
         return true;
     if (g_unapinet && unapinet_io_read(g_unapinet, port, value))
         return true;
@@ -157,6 +165,8 @@ static bool g_io_write(void *context, u16 port, u8 value) {
     (void)context;
     if (g_rs232dev && rs232dev_io_write(g_rs232dev, port, value))
         return true;
+    if (g_picotron && picotron_io_write(g_picotron, port, value))
+        return true;
     if (g_unapinet && unapinet_io_write(g_unapinet, port, value))
         return true;
     return false;
@@ -164,11 +174,13 @@ static bool g_io_write(void *context, u16 port, u8 value) {
 static void g_io_reset(void *context) {
     (void)context;
     if (g_rs232dev) rs232dev_io_reset(g_rs232dev);
+    if (g_picotron) picotron_io_reset(g_picotron);
     if (g_unapinet) unapinet_io_reset(g_unapinet);
 }
 static void g_io_advance(void *context, unsigned cycles) {
     (void)context;
     if (g_rs232dev) rs232dev_io_advance(g_rs232dev, cycles);
+    if (g_picotron) picotron_io_advance(g_picotron, cycles);
 }
 
 static bool gif_capture_start(GifCapture *capture, const char *path,
@@ -286,7 +298,17 @@ static const char *usage =
     "  --no-unapi          disable the MSX TCP/IP UNAPI host bridge\n"
     "  --rs232             enable the MSX RS-232C serial interface\n"
     "  --no-rs232          disable the MSX RS-232C serial interface\n"
-    "  --rs232-rom PATH    load a user-provided RS-232C EXTBIO/driver ROM\n"
+    "  --rs232-rom PATH    load a user-provided RS-232C EXTBIO/driver ROM\n";
+
+/* Split so that neither literal exceeds the 4095 bytes ISO C99 requires
+ * compilers to support. */
+static const char *usage_more =
+    "  --picotron          enable the PICOTRON/232/W MSX cartridge's DB9 UART\n"
+    "  --no-picotron       disable the PICOTRON/232/W MSX cartridge\n"
+    "  --picotron-uart 80|20  its 16550 base port (default 80)\n"
+    "  --picotron-flow none|rtscts  far end obeys RTS (default none)\n"
+    "  --picotron-tcp PORT  host link on localhost:PORT instead of the\n"
+    "                      /tmp/1983-picotron PTY (0 = PTY)\n"
     "  --cdx2              enable the Microsol CDX-2 port-based FDC\n"
     "  --no-cdx2           disable the Microsol CDX-2 port-based FDC\n"
     "  --cdx2-rom PATH     load a 16 KB ROM or 32 KB dual-ROM image\n"
@@ -359,6 +381,17 @@ static int parse_scsi_io_base(const char *text) {
         strcmp(text, "0Xd0") == 0 || strcmp(text, "0XD0") == 0)
         return MSX_SCSI_IO_BASE_D0;
     fprintf(stderr, "--scsi-port: expected 30 or D0\n");
+    return -1;
+}
+
+static int parse_picotron_uart(const char *text) {
+    if (strcmp(text, "80") == 0 || strcmp(text, "0x80") == 0 ||
+        strcmp(text, "0X80") == 0)
+        return PICOTRON_UART_80;
+    if (strcmp(text, "20") == 0 || strcmp(text, "0x20") == 0 ||
+        strcmp(text, "0X20") == 0)
+        return PICOTRON_UART_20;
+    fprintf(stderr, "--picotron-uart: expected 80 or 20\n");
     return -1;
 }
 
@@ -440,6 +473,10 @@ static int parse_cli(int argc, char **argv, Cli *cli) {
     cli->sd_image_mode = -1;
     cli->tcpip_unapi = -1;
     cli->rs232 = -1;
+    cli->picotron = -1;
+    cli->picotron_uart = -1;
+    cli->picotron_flow = -1;
+    cli->picotron_tcp_port = -1;
     cli->cdx2 = -1;
     cli->msx_scsi = -1;
     cli->scsi_target_id = -1;
@@ -457,6 +494,7 @@ static int parse_cli(int argc, char **argv, Cli *cli) {
         if (strcmp(argument, "-h") == 0 ||
             strcmp(argument, "--help") == 0) {
             fputs(usage, stdout);
+            fputs(usage_more, stdout);
             return 1;
         }
         if (strcmp(argument, "--version") == 0) {
@@ -490,6 +528,14 @@ static int parse_cli(int argc, char **argv, Cli *cli) {
         }
         if (strcmp(argument, "--no-rs232") == 0) {
             cli->rs232 = 0;
+            continue;
+        }
+        if (strcmp(argument, "--picotron") == 0) {
+            cli->picotron = 1;
+            continue;
+        }
+        if (strcmp(argument, "--no-picotron") == 0) {
+            cli->picotron = 0;
             continue;
         }
         if (strcmp(argument, "--cdx2") == 0) {
@@ -546,6 +592,9 @@ static int parse_cli(int argc, char **argv, Cli *cli) {
              strcmp(argument, "--megaflash-sd-a") == 0 ||
              strcmp(argument, "--megaflash-sd-b") == 0 ||
              strcmp(argument, "--rs232-rom") == 0 ||
+             strcmp(argument, "--picotron-uart") == 0 ||
+             strcmp(argument, "--picotron-flow") == 0 ||
+             strcmp(argument, "--picotron-tcp") == 0 ||
              strcmp(argument, "--cdx2-rom") == 0 ||
              strcmp(argument, "--cdx2-bank") == 0 ||
              strcmp(argument, "--rdf600-rom") == 0 ||
@@ -618,6 +667,26 @@ static int parse_cli(int argc, char **argv, Cli *cli) {
             cli->megaflash_card_path[0] = argv[++i];
         } else if (strcmp(argument, "--megaflash-sd-b") == 0) {
             cli->megaflash_card_path[1] = argv[++i];
+        } else if (strcmp(argument, "--picotron-uart") == 0) {
+            cli->picotron_uart = parse_picotron_uart(argv[++i]);
+            if (cli->picotron_uart < 0)
+                return -1;
+        } else if (strcmp(argument, "--picotron-flow") == 0) {
+            const char *flow = argv[++i];
+
+            if (strcmp(flow, "none") == 0) {
+                cli->picotron_flow = PICOTRON_FLOW_NONE;
+            } else if (strcmp(flow, "rtscts") == 0) {
+                cli->picotron_flow = PICOTRON_FLOW_RTSCTS;
+            } else {
+                fprintf(stderr, "--picotron-flow: expected none or rtscts\n");
+                return -1;
+            }
+        } else if (strcmp(argument, "--picotron-tcp") == 0) {
+            cli->picotron_tcp_port =
+                parse_integer(argv[++i], 0, 65535, "--picotron-tcp");
+            if (cli->picotron_tcp_port < 0)
+                return -1;
         } else if (strcmp(argument, "--rs232-rom") == 0) {
             cli->rs232_rom_path = argv[++i];
         } else if (strcmp(argument, "--cdx2-rom") == 0) {
@@ -711,6 +780,7 @@ static int parse_cli(int argc, char **argv, Cli *cli) {
         } else {
             fprintf(stderr, "unknown option: %s\n", argument);
             fputs(usage, stderr);
+            fputs(usage_more, stderr);
             return -1;
         }
     }
@@ -878,6 +948,7 @@ int main(int argc, char **argv) {
     GifCapture capture;
     UnapiNet *unapinet = NULL;
     Rs232Device *rs232dev = NULL;
+    PicotronCard *picotron = NULL;
     char rtc_path[PATH_MAX];
     char megaflash_state_path[PATH_MAX];
     SDL_WindowID window_id;
@@ -1125,6 +1196,17 @@ int main(int argc, char **argv) {
         if (config.rs232)
             config.extra_hardware = true;
     }
+    if (cli.picotron >= 0) {
+        config.picotron = cli.picotron != 0;
+        if (config.picotron)
+            config.extra_hardware = true;
+    }
+    if (cli.picotron_uart >= 0)
+        config.picotron_uart = (unsigned)cli.picotron_uart;
+    if (cli.picotron_flow >= 0)
+        config.picotron_flow = (unsigned)cli.picotron_flow;
+    if (cli.picotron_tcp_port >= 0)
+        config.picotron_tcp_port = cli.picotron_tcp_port;
     if (cli.cdx2 >= 0) {
         config.cdx2 = cli.cdx2 != 0;
         if (config.cdx2)
@@ -1631,6 +1713,19 @@ int main(int argc, char **argv) {
     }
     g_rs232dev = rs232dev;
 
+    picotron = picotron_create();
+    if (!picotron) {
+        fprintf(stderr, "cannot create the PICOTRON MSX cartridge\n");
+        if (cli.picotron > 0) {
+            rs232dev_destroy(rs232dev);
+            unapinet_destroy(unapinet);
+            msx_destroy(&msx);
+            return 1;
+        }
+        config.picotron = false;
+    }
+    g_picotron = picotron;
+
     msx_set_io_extension(
         &msx, NULL, g_io_read, g_io_write, g_io_reset);
     msx_set_io_extension_advance(&msx, NULL, g_io_advance);
@@ -1642,6 +1737,7 @@ int main(int argc, char **argv) {
                 unapinet_error(unapinet));
         config.tcpip_unapi = false;
         if (cli.tcpip_unapi > 0) {
+            picotron_destroy(picotron);
             rs232dev_destroy(rs232dev);
             unapinet_destroy(unapinet);
             msx_destroy(&msx);
@@ -1652,10 +1748,18 @@ int main(int argc, char **argv) {
         rs232dev_set_enabled(rs232dev, true);
     else
         rs232dev_set_enabled(rs232dev, false);
+    if (picotron) {
+        picotron_set_uart_base(picotron, (u8)config.picotron_uart);
+        picotron_set_flow(picotron, (PicotronFlow)config.picotron_flow);
+        if (config.picotron)
+            picotron_connect(picotron, PICOTRON_DEFAULT_LINK,
+                             config.picotron_tcp_port);
+    }
     definition = model_catalog_find(&models, config.machine_id);
     if (display_init(&display, &config, &msx,
                      definition ? definition->name : NULL) < 0) {
         display_quit(&display);
+        picotron_destroy(picotron);
         rs232dev_destroy(rs232dev);
         unapinet_destroy(unapinet);
         msx_destroy(&msx);
@@ -1688,6 +1792,7 @@ int main(int argc, char **argv) {
     leds_init();
     overlay_init(
         &overlay, &config, &models, &display, &msx, unapinet, rs232dev);
+    overlay_set_picotron(&overlay, picotron);
     if (msx_can_boot(&msx))
         notify_post("Firmware running - F9 opens options");
     else
@@ -2154,6 +2259,10 @@ int main(int argc, char **argv) {
             leds_ping_half(LED_RS232, true);   /* green RX half */
         if (rs232dev_take_tx_activity(rs232dev))
             leds_ping_half(LED_RS232, false);  /* red TX half */
+        if (picotron_take_rx_activity(picotron))
+            leds_ping_half(LED_RS232, true);
+        if (picotron_take_tx_activity(picotron))
+            leds_ping_half(LED_RS232, false);
         notify_tick(1000 / msx.frame_hz);
         display_draw(&display, &msx);
         gif_capture_frame(&capture, display.pixels,
@@ -2267,6 +2376,19 @@ int main(int argc, char **argv) {
                        msx.v9990.registers[reg]);
             putchar('\n');
         }
+        if (picotron_connected(picotron)) {
+            PicotronStats stats = picotron_stats(picotron);
+            const U16550 *uart = picotron_uart(picotron);
+
+            printf("picotron uart=%02X divisor=%u lcr=%02X mcr=%02X "
+                   "rx=%llu tx=%llu overruns=%llu dropped=%llu "
+                   "rx_fifo=%zu tx_fifo=%zu\n",
+                   picotron_uart_base(picotron),
+                   u16550_divisor(uart), uart->lcr, uart->mcr,
+                   stats.received, stats.transmitted, stats.overruns,
+                   stats.dropped, u16550_rx_count(uart),
+                   u16550_tx_count(uart));
+        }
     }
     int shutdown_status = 0;
     if (msx_flush_rtc_persistence(
@@ -2341,6 +2463,7 @@ int main(int argc, char **argv) {
     set_mouse_capture(&display, &msx, false);
     msx_set_io_extension(&msx, NULL, NULL, NULL, NULL);
     msx_set_io_extension_advance(&msx, NULL, NULL);
+    picotron_destroy(picotron);
     rs232dev_destroy(rs232dev);
     unapinet_destroy(unapinet);
     display_quit(&display);

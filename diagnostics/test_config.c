@@ -387,6 +387,55 @@ int main(void) {
         assert(powergraph.powergraph_video_source == MSX_VIDEO_SOURCE_AUTO);
     }
 
+    {
+        Config picotron = loaded;
+        char picotron_path[] = "/tmp/1983-picotron-config-test.conf";
+        Config reloaded;
+
+        picotron.sunrise_ide = true;
+        picotron.sd_mapper = false;
+        picotron.megaflash = false;
+        picotron.cdx2 = false;
+        picotron.rdf600 = false;
+        picotron.powergraph_v9990 = false;
+        picotron.rs232 = false;
+        picotron.picotron = true;
+        picotron.picotron_uart = 0x30;
+        picotron.picotron_flow = 9;
+        picotron.picotron_tcp_port = 70000;
+        config_normalize(&picotron);
+        assert(picotron.picotron);
+        assert(picotron.picotron_uart == 0x80);
+        assert(picotron.picotron_flow == 0);
+        assert(picotron.picotron_tcp_port == 0);
+        assert(config_cartridge_extension_count(&picotron) == 2);
+        assert(strcmp(config_cartridge_slot_owner(&picotron, 1),
+                      "PICOTRON MSX") == 0);
+
+        /* The RS-232C interface owns 80h-87h, so the card moves to 20h.
+         * With Sunrise IDE it also takes the second slot first. */
+        picotron.rs232 = true;
+        config_normalize(&picotron);
+        assert(picotron.rs232 && !picotron.picotron);
+        picotron.sunrise_ide = false;
+        picotron.picotron = true;
+        picotron.picotron_uart = 0x80;
+        config_normalize(&picotron);
+        assert(picotron.rs232 && picotron.picotron);
+        assert(picotron.picotron_uart == 0x20);
+
+        picotron.picotron_flow = 1;
+        picotron.picotron_tcp_port = 2323;
+        snprintf(picotron.path, sizeof(picotron.path), "%s",
+                 picotron_path);
+        assert(config_save(&picotron) == 0);
+        config_load(&reloaded, picotron_path);
+        assert(reloaded.picotron && reloaded.picotron_uart == 0x20);
+        assert(reloaded.picotron_flow == 1);
+        assert(reloaded.picotron_tcp_port == 2323);
+        assert(remove(picotron_path) == 0);
+    }
+
     loaded.scc = true;
     config_normalize(&loaded);
     assert(loaded.sunrise_ide);

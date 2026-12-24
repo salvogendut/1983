@@ -199,6 +199,29 @@ Sunrise IDE indicator, SCSI traffic uses its dedicated blue indicator, SD
 traffic uses independent green SD A and SD B indicators, and TCP/IP bridge
 traffic uses a dedicated white network indicator.
 
+## PICOTRON/232/W MSX serial port
+
+The PICOTRON/232/W MSX cartridge presents its DB9 as a 16550A at `80h-87h`,
+or `20h-27h`, decoded on all eight address bits. `src/u16550.c` models the
+registers: RBR/THR and DLL, IER and DLM under DLAB, IIR/FCR, LCR, MCR, LSR,
+MSR with its delta bits, the scratch register, loopback, and FIFOs of 4 KiB
+in each direction, as the cartridge's firmware implements them. THRE means
+at least 16 bytes of room, so drivers written for a real 16550A see the
+behaviour they expect. The cartridge has no interrupt line; IIR still reports
+pending conditions for drivers that poll it.
+
+`src/picotron.c` is the line. A character takes `frame bits × divisor /
+115200` seconds in each direction, counted in emulated Z80 cycles: a
+transmitted byte reaches the far end when its last bit is out, and a received
+byte enters the FIFO when its stop bit ends. An idle line does not bank time.
+The far end is the host: the shared `rs232.c` PTY/TCP backend, polled about
+every 0.5 ms of emulated time. It always asserts CTS, DSR and DCD (the
+cartridge reports DSR and DCD asserted because its DB9 does not wire them),
+and with RTS/CTS flow control it starts no new character while RTS is off. A
+byte received with the FIFO full sets OE and is lost, and one the host cannot
+take is dropped, as on a cable. The Wi-Fi ports of the cartridge (`06h/07h`
+and `F2h`) are not modelled.
+
 ## MSX TCP/IP UNAPI
 
 The optional host network device is wire-compatible with
@@ -495,7 +518,9 @@ The V9938 implementation includes:
 - programmable palette and indirect register access;
 - 128 KiB VRAM with R14 paging and planar SCREEN 6/7 addressing;
 - SCREEN 5 through SCREEN 8 bitmap rendering;
-- 192/212-line output, display pages, vertical scrolling, palette
+- 80-column TEXT 2 with its blink table, R#12 blink colours and the R#13
+  blink timer;
+- 192/212-line output in every mode, display pages, vertical scrolling, palette
   transparency, and SCREEN 8 fixed colors;
 - sprite mode 2 in SCREEN 4 through SCREEN 8;
 - vertical and R19 horizontal interrupts;
