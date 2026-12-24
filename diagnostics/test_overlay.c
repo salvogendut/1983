@@ -14,6 +14,7 @@
 #endif
 
 #include "leds.h"
+#include "rs232.h"
 
 static void send_key(Overlay *overlay, SDL_Keycode key) {
     SDL_Event event;
@@ -1196,7 +1197,11 @@ int main(void) {
         assert(config.picotron);
         assert(picotron_connected(card));
         assert(picotron_uart_base(card) == PICOTRON_UART_80);
+#if RS232_HAVE_HOST_BACKEND
         assert(strcmp(picotron_host_device(card), "localhost:41999") == 0);
+#else
+        assert(picotron_host_device(card)[0] == '\0');
+#endif
         send_key(&overlay, SDLK_SPACE);
         assert(config.picotron_uart == PICOTRON_UART_20);
         assert(picotron_uart_base(card) == PICOTRON_UART_20);

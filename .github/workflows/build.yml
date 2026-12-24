@@ -115,7 +115,7 @@ jobs:
             test-config.exe test-models.exe test-msx.exe test-z80-io.exe
             test-gamepad.exe test-kbd.exe test-paste.exe
             test-vdp.exe test-psg.exe
-            test-scc.exe test-rtc.exe
+            test-scc.exe test-rtc.exe test-picotron.exe
           ' || {
             find . -maxdepth 2 -type f -name 'test*.log' \
               -print -exec cat {} \;
